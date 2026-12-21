@@ -318,7 +318,7 @@
           <div class="bg-[#131c24] border border-[#263544] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-semibold text-slate-100">Catálogo completo de ítems de Minecraft</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Incluye ítems oficiales del juego más los ítems personalizados agregados por René.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Incluye ítems oficiales del juego más los ítems personalizados agregados por el Admin.</p>
             </div>
             <div class="flex items-center gap-2">
               <div class="relative">
@@ -449,7 +449,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ADMIN CREAR NUEVO ITEM (SOLO RENÉ) -->
+  <!-- MODAL: ADMIN CREAR NUEVO ITEM (SOLO ADMIN) -->
   <div id="admin-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131c24] border border-amber-500/40 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl fade-in">
       <div class="flex items-center justify-between px-5 py-4 border-b border-[#263544]">
@@ -569,7 +569,8 @@
     // 2. USUARIOS AUTORIZADOS Y SUS CÓDIGOS
     // =========================================================================
     const USERS = [
-      { id: 'rene',     name: 'René',     code: 'RENE-2026', role: 'admin',  color: 'from-amber-500 to-orange-600',   initials: 'RE' },
+      { id: 'admin',    name: 'Admin',    code: 'ADMIN-9042', role: 'admin',  color: 'from-rose-500 to-amber-500',     initials: 'AD' },
+      { id: 'rene',     name: 'René',     code: 'RENE-2026',  role: 'player', color: 'from-amber-500 to-orange-600',   initials: 'RE' },
       { id: 'julio',    name: 'Julio',    code: 'JULI-4821', role: 'player', color: 'from-emerald-500 to-teal-600',   initials: 'JU' },
       { id: 'jose',     name: 'José',     code: 'JOSE-7319', role: 'player', color: 'from-sky-500 to-blue-600',       initials: 'JO' },
       { id: 'luis1',    name: 'Luis 1',   code: 'LUI1-5904', role: 'player', color: 'from-violet-500 to-purple-600',  initials: 'L1' },
@@ -1144,8 +1145,11 @@
     function populateSellerFilter() {
       const sel = document.getElementById('filter-seller');
       const prev = sel.value;
+      const visibleSellers = USERS.filter(u =>
+        u.id !== 'admin' || (state.currentUser && (state.currentUser.id === 'admin' || state.currentUser.id === 'luis1'))
+      );
       sel.innerHTML = '<option value="">Todos los vendedores</option>' +
-        USERS.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join('');
+        visibleSellers.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join('');
       sel.value = prev;
     }
 
@@ -1173,12 +1177,25 @@
     // =========================================================================
     // 9. RENDERIZADO PRINCIPAL
     // =========================================================================
+    function canViewListing(listing) {
+      if (!state.currentUser) return false;
+      if (listing.sellerId === 'admin') {
+        return state.currentUser.id === 'admin' || state.currentUser.id === 'luis1';
+      }
+      return true;
+    }
+
+    function getVisibleListings() {
+      return state.listings.filter(canViewListing);
+    }
+
     function renderAll() {
       if (!state.currentUser) return;
 
-      const myListings = state.listings.filter(l => l.sellerId === state.currentUser.id);
+      const visibleListings = getVisibleListings();
+      const myListings = visibleListings.filter(l => l.sellerId === state.currentUser.id);
       document.getElementById('profile-my-count').textContent = myListings.length;
-      document.getElementById('profile-total-count').textContent = state.listings.length;
+      document.getElementById('profile-total-count').textContent = visibleListings.length;
       document.getElementById('catalog-count').textContent = getFullCatalog().length;
 
       if (state.activeTab === 'catalog') {
@@ -1208,7 +1225,7 @@
       const sellerFilter = document.getElementById('filter-seller').value;
       const catFilter = document.getElementById('filter-category').value;
 
-      let filtered = state.listings.slice();
+      let filtered = getVisibleListings();
 
       if (state.activeTab === 'mine') {
         filtered = filtered.filter(l => l.sellerId === state.currentUser.id);
@@ -1256,13 +1273,16 @@
                     <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.itemCategory || 'Minecraft')}</p>
                   </div>
                 </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
-                  isSold
-                    ? 'bg-slate-700 text-slate-300 border border-slate-600'
-                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                }">
-                  ${isSold ? 'Vendido' : 'Disponible'}
-                </span>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    isSold
+                      ? 'bg-slate-700 text-slate-300 border border-slate-600'
+                      : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  }">
+                    ${isSold ? 'Vendido' : 'Disponible'}
+                  </span>
+                  ${item.sellerId === 'admin' ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Solo Luis 1</span>` : ''}
+                </div>
               </div>
 
               <div class="bg-[#0b1116] border border-amber-500/25 rounded-xl px-3 py-2">
@@ -1378,7 +1398,7 @@
           <span class="text-lg shrink-0">${escapeHtml(i.icon)}</span>
           <div class="min-w-0 flex-1">
             <p class="text-xs sm:text-sm font-medium text-slate-100 truncate">${escapeHtml(i.name)}</p>
-            <p class="text-[10px] ${i.isCustom ? 'text-amber-400' : 'text-slate-500'} truncate">${i.isCustom ? '★ Agregado por René' : escapeHtml(i.category)}</p>
+            <p class="text-[10px] ${i.isCustom ? 'text-amber-400' : 'text-slate-500'} truncate">${i.isCustom ? '★ Agregado por Admin' : escapeHtml(i.category)}</p>
           </div>
           <span class="text-[10px] text-emerald-400 font-semibold shrink-0">Elegir</span>
         </button>
@@ -1418,7 +1438,7 @@
     }
 
     // =========================================================================
-    // 11. PANEL ADMIN (SOLO RENÉ)
+    // 11. PANEL ADMIN (SOLO ADMIN)
     // =========================================================================
     function renderAdminCustomItemsList() {
       const container = document.getElementById('custom-items-list');
