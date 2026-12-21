@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda para chicos fieles</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b1116;
+      --bg-panel: #131c24;
+      --bg-card: #18232d;
+      --border: #263544;
+      --emerald: #22c55e;
+      --diamond: #38bdf8;
+      --gold: #f59e0b;
+      --netherite: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.08), transparent 35%),
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 100vh;
+    }
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .mc-btn {
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .mc-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .mc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .mc-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease forwards;
+    }
+    .toast-enter {
+      animation: fadeIn 0.2s ease forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md fade-in">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border-2 border-emerald-400/40 mb-5 shadow-lg shadow-emerald-950/50">
+          <span class="text-4xl" role="img" aria-label="diamante">💎</span>
+        </div>
+        <h1 class="font-pixel text-lg sm:text-xl text-emerald-400 leading-relaxed tracking-wide drop-shadow">
+          Tienda para<br>chicos fieles
+        </h1>
+        <p class="text-slate-400 text-sm mt-3">
+          Mercado oficial del servidor. Ingresa tu código personal para entrar.
+        </p>
+      </div>
+
+      <div class="bg-[#131c24] border border-[#263544] rounded-2xl p-6 sm:p-7 shadow-2xl">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="access-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Código de acceso
+            </label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="access-code-input"
+                type="password"
+                autocomplete="off"
+                placeholder="Ej: XXXX-0000"
+                class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-10 pr-12 py-3 text-slate-100 placeholder-slate-500 font-mono text-sm tracking-widest uppercase outline-none transition"
+                required
+              >
+              <button
+                type="button"
+                id="toggle-code-visibility"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1"
+                title="Mostrar u ocultar código"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2"></p>
+
+          <button
+            type="submit"
+            class="mc-btn w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Iniciar sesión</span>
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-[#263544] flex items-center justify-between text-xs text-slate-400">
+          <span class="flex items-center gap-1.5">
+            <span id="login-db-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="login-db-status">Conectando...</span>
+          </span>
+          <span class="text-slate-500">Acceso privado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-[#0b1116]/90 backdrop-blur-md border-b border-[#263544]">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
+            <span class="text-lg">💎</span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-pixel text-[11px] sm:text-xs text-emerald-400 truncate">Tienda para chicos fieles</h1>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="db-badge" class="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                <span id="db-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="db-status-text">Conectando...</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-open-sell-top"
+            class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Poner en venta</span>
+            <span class="sm:hidden">Vender</span>
+          </button>
+          <button
+            id="btn-logout"
+            class="bg-[#18232d] hover:bg-rose-500/20 border border-[#263544] hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs sm:text-sm p-2 sm:px-3 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+            title="Cerrar sesión"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Salir</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+      <!-- FIREBASE WARNING BANNER (hidden when connected) -->
+      <div id="firebase-warning" class="hidden bg-amber-500/10 border border-amber-500/35 rounded-2xl p-4 flex items-start gap-3 text-sm">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-amber-300">No se pudo conectar con Firestore todavía</p>
+          <p id="firebase-warning-detail" class="text-amber-200/80 text-xs mt-1 leading-relaxed">
+            Revisa las reglas de seguridad de Firestore y que la Autenticación Anónima esté activa en Firebase Console. Mientras tanto, tus pruebas se guardan localmente en este navegador.
+          </p>
+        </div>
+        <button id="btn-retry-firebase" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-3 py-1.5 rounded-lg shrink-0 cursor-pointer">
+          Reintentar
+        </button>
+      </div>
+
+      <!-- PROFILE CARD -->
+      <section class="bg-[#131c24] border border-[#263544] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div id="profile-avatar" class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-extrabold text-white shadow-inner border-2 border-white/15 shrink-0">
+            ?
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="profile-name" class="text-lg sm:text-xl font-bold text-white">Usuario</h2>
+              <span id="profile-role-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200">
+                Jugador
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              <span id="profile-my-count" class="text-sky-400 font-semibold">0</span> publicaciones tuyas en venta
+              <span class="mx-1.5 text-slate-600">•</span>
+              <span id="profile-total-count" class="text-emerald-400 font-semibold">0</span> productos totales en la tienda
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btn-open-sell-profile"
+            class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span>Poner producto en venta</span>
+          </button>
+          <button
+            id="btn-open-admin"
+            class="hidden mc-btn bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="shield-plus" class="w-4 h-4"></i>
+            <span>Crear nuevo ítem (Admin)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- NAVIGATION TABS + FILTERS -->
+      <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex bg-[#131c24] border border-[#263544] p-1 rounded-xl self-start">
+            <button
+              id="tab-market"
+              class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer"
+            >
+              Tienda general
+            </button>
+            <button
+              id="tab-mine"
+              class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer"
+            >
+              Mis productos
+            </button>
+            <button
+              id="tab-catalog"
+              class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer"
+            >
+              Catálogo (<span id="catalog-count">0</span>)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" id="market-filters">
+            <div class="relative flex-1 sm:flex-initial">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="search-listings"
+                type="text"
+                placeholder="Buscar producto, precio..."
+                class="w-full sm:w-56 bg-[#131c24] border border-[#263544] focus:border-sky-400 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none"
+              >
+            </div>
+            <select
+              id="filter-seller"
+              class="bg-[#131c24] border border-[#263544] focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 outline-none"
+            >
+              <option value="">Todos los vendedores</option>
+            </select>
+            <select
+              id="filter-category"
+              class="bg-[#131c24] border border-[#263544] focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 outline-none"
+            >
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- LISTINGS GRID -->
+        <div id="listings-panel">
+          <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="listings-empty" class="hidden bg-[#131c24] border border-dashed border-[#2e4052] rounded-2xl p-12 text-center">
+            <div class="text-4xl mb-3">📦</div>
+            <h3 class="text-base font-semibold text-slate-200">No hay productos publicados aquí</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-sm mx-auto">
+              Sé el primero en publicar un ítem para que todos los demás jugadores puedan verlo y comprarlo.
+            </p>
+            <button
+              id="btn-empty-sell"
+              class="mt-4 mc-btn bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer"
+            >
+              Poner producto en venta
+            </button>
+          </div>
+        </div>
+
+        <!-- CATALOG VIEW -->
+        <div id="catalog-panel" class="hidden space-y-4">
+          <div class="bg-[#131c24] border border-[#263544] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-100">Catálogo completo de ítems de Minecraft</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Incluye ítems oficiales del juego más los ítems personalizados agregados por René.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="search-catalog"
+                  type="text"
+                  placeholder="Buscar en catálogo..."
+                  class="w-48 sm:w-60 bg-[#0b1116] border border-[#263544] focus:border-sky-400 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none"
+                >
+              </div>
+              <select
+                id="filter-catalog-cat"
+                class="bg-[#0b1116] border border-[#263544] focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"
+              >
+                <option value="">Categoría</option>
+              </select>
+            </div>
+          </div>
+          <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#263544] py-4 px-4 text-center text-xs text-slate-500">
+      Tienda para chicos fieles • Servidor de Minecraft • Sincronización en tiempo real
+    </footer>
+  </div>
+
+  <!-- MODAL: PONER PRODUCTO EN VENTA -->
+  <div id="sell-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131c24] border border-[#263544] rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#263544]">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-base font-bold text-white">Poner producto en venta</h3>
+        </div>
+        <button id="btn-close-sell" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="sell-form" class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <!-- ITEM PICKER -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            1. Escoge un ítem de Minecraft
+          </label>
+          <div id="selected-item-display" class="mb-2 flex items-center gap-3 bg-[#0b1116] border border-emerald-500/40 rounded-xl px-3.5 py-2.5 hidden">
+            <span id="selected-item-icon" class="text-2xl">💎</span>
+            <div class="min-w-0 flex-1">
+              <p id="selected-item-name" class="text-sm font-semibold text-white truncate"></p>
+              <p id="selected-item-cat" class="text-[11px] text-emerald-400"></p>
+            </div>
+            <button type="button" id="btn-clear-selected-item" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">Cambiar</button>
+          </div>
+
+          <div id="item-picker-box" class="space-y-2">
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="picker-search"
+                  type="text"
+                  placeholder="Busca entre todos los ítems..."
+                  class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-emerald-400 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none"
+                >
+              </div>
+              <select
+                id="picker-category"
+                class="bg-[#0b1116] border border-[#2e4052] focus:border-emerald-400 rounded-xl px-2.5 py-2 text-xs text-slate-200 outline-none max-w-[140px]"
+              >
+                <option value="">Todas</option>
+              </select>
+            </div>
+
+            <div id="picker-list" class="max-h-48 overflow-y-auto custom-scroll bg-[#0b1116] border border-[#263544] rounded-xl divide-y divide-[#1e2c3a]"></div>
+          </div>
+          <p id="picker-error" class="hidden text-xs text-rose-400 mt-1">Por favor selecciona un ítem de la lista.</p>
+        </div>
+
+        <!-- FREE TEXT PRICE -->
+        <div>
+          <label for="sell-price" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            2. Precio (escribe libremente)
+          </label>
+          <input
+            id="sell-price"
+            type="text"
+            placeholder="Ej: 15 diamantes, o trueque por 2 manzanas doradas..."
+            class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none"
+            required
+          >
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div>
+          <label for="sell-description" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            3. Descripción
+          </label>
+          <textarea
+            id="sell-description"
+            rows="3"
+            placeholder="Cantidad, encantamientos, coordenadas del cofre o detalles del intercambio..."
+            class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none resize-none"
+            required
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="btn-cancel-sell"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            id="btn-submit-sell"
+            class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Subir producto</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN CREAR NUEVO ITEM (SOLO RENÉ) -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131c24] border border-amber-500/40 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#263544]">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shield-plus" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-base font-bold text-white">Crear nuevo ítem (Admin)</h3>
+        </div>
+        <button id="btn-close-admin" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="admin-item-form" class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <p class="text-xs text-amber-200/80 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+          Los ítems que agregues aquí aparecerán automáticamente en el selector para que todos los usuarios puedan venderlos.
+        </p>
+
+        <div>
+          <label for="admin-item-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Nombre del ítem
+          </label>
+          <input
+            id="admin-item-name"
+            type="text"
+            placeholder="Ej: Espada legendaria del server"
+            class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none"
+            required
+          >
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="admin-item-category" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Categoría
+            </label>
+            <select
+              id="admin-item-category"
+              class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none"
+            >
+              <option value="Personalizados (Admin)">Personalizados (Admin)</option>
+            </select>
+          </div>
+          <div>
+            <label for="admin-item-icon" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Ícono (emoji)
+            </label>
+            <input
+              id="admin-item-icon"
+              type="text"
+              value="⭐"
+              maxlength="4"
+              class="w-full bg-[#0b1116] border border-[#2e4052] focus:border-amber-400 rounded-xl px-3 py-2.5 text-center text-lg outline-none"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end gap-2">
+          <button
+            type="button"
+            id="btn-cancel-admin"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="mc-btn bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold px-5 py-2 rounded-xl flex items-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Agregar al catálogo</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-[#263544]">
+          <p class="text-xs font-semibold text-slate-300 mb-2">Ítems personalizados agregados (<span id="custom-items-count">0</span>)</p>
+          <div id="custom-items-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE / CONFIRMAR ELIMINAR -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131c24] border border-[#263544] rounded-2xl w-full max-w-sm p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5 text-rose-400"></i>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="text-sm font-bold text-white">¿Eliminar publicación?</h4>
+          <p id="confirm-message" class="text-xs text-slate-400 mt-1">Esta acción quitará el producto de la tienda para todos.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer">Cancelar</button>
+        <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN DE FIREBASE (del proyecto tienda-del)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBhMqv81m5xVmxkr7b-OkunuArFtewOJGU",
+      authDomain: "tienda-del.firebaseapp.com",
+      projectId: "tienda-del",
+      storageBucket: "tienda-del.firebasestorage.app",
+      messagingSenderId: "280180254567",
+      appId: "1:280180254567:web:c4d393eb523ccc774f71c2",
+      measurementId: "G-8QKGTE0TS7"
+    };
+
+    // =========================================================================
+    // 2. USUARIOS AUTORIZADOS Y SUS CÓDIGOS
+    // =========================================================================
+    const USERS = [
+      { id: 'rene',     name: 'René',     code: 'RENE-2026', role: 'admin',  color: 'from-amber-500 to-orange-600',   initials: 'RE' },
+      { id: 'julio',    name: 'Julio',    code: 'JULI-4821', role: 'player', color: 'from-emerald-500 to-teal-600',   initials: 'JU' },
+      { id: 'jose',     name: 'José',     code: 'JOSE-7319', role: 'player', color: 'from-sky-500 to-blue-600',       initials: 'JO' },
+      { id: 'luis1',    name: 'Luis 1',   code: 'LUI1-5904', role: 'player', color: 'from-violet-500 to-purple-600',  initials: 'L1' },
+      { id: 'luis2',    name: 'Luis 2',   code: 'LUI2-6148', role: 'player', color: 'from-fuchsia-500 to-pink-600',   initials: 'L2' },
+      { id: 'angelvis', name: 'Angelvis', code: 'ANGE-8273', role: 'player', color: 'from-cyan-500 to-sky-600',       initials: 'AN' },
+      { id: 'eliat',    name: 'Eliat',    code: 'ELIA-3562', role: 'player', color: 'from-lime-500 to-emerald-600',   initials: 'EL' }
+    ];
+
+    // =========================================================================
+    // 3. CATÁLOGO COMPLETO DE ÍTEMS DE MINECRAFT (Java/Bedrock 1.21+)
+    // =========================================================================
+    const CATALOG_GROUPS = [
+      {
+        category: 'Minerales, lingotes y gemas',
+        icon: '💎',
+        items: [
+          'Carbón', 'Carbón vegetal', 'Bloque de carbón', 'Mena de carbón', 'Mena de carbón de pizarra profunda',
+          'Cobre en bruto', 'Bloque de cobre en bruto', 'Lingote de cobre', 'Mena de cobre', 'Mena de cobre de pizarra profunda',
+          'Hierro en bruto', 'Bloque de hierro en bruto', 'Lingote de hierro', 'Pepita de hierro', 'Bloque de hierro', 'Mena de hierro', 'Mena de hierro de pizarra profunda',
+          'Oro en bruto', 'Bloque de oro en bruto', 'Lingote de oro', 'Pepita de oro', 'Bloque de oro', 'Mena de oro', 'Mena de oro de pizarra profunda', 'Mena de oro del Nether',
+          'Polvo de redstone', 'Bloque de redstone', 'Mena de redstone', 'Mena de redstone de pizarra profunda',
+          'Lapislázuli', 'Bloque de lapislázuli', 'Mena de lapislázuli', 'Mena de lapislázuli de pizarra profunda',
+          'Diamante', 'Bloque de diamante', 'Mena de diamante', 'Mena de diamante de pizarra profunda',
+          'Esmeralda', 'Bloque de esmeralda', 'Mena de esmeralda', 'Mena de esmeralda de pizarra profunda',
+          'Cuarzo del Nether', 'Bloque de cuarzo', 'Mena de cuarzo del Nether',
+          'Escombros ancestrales', 'Fragmento de netherita', 'Lingote de netherita', 'Bloque de netherita',
+          'Fragmento de amatista', 'Bloque de amatista', 'Brote de amatista', 'Amatista incipiente',
+          'Fragmento de eco', 'Polvo de piedra luminosa', 'Prisma marino (fragmento)', 'Cristales de prismarina'
+        ]
+      },
+      {
+        category: 'Armas, armaduras y combate',
+        icon: '⚔️',
+        items: [
+          'Espada de madera', 'Espada de piedra', 'Espada de hierro', 'Espada de oro', 'Espada de diamante', 'Espada de netherita',
+          'Maza', 'Núcleo pesado', 'Vara de brisa', 'Carga de viento',
+          'Tridente', 'Arco', 'Ballesta', 'Flecha', 'Flecha espectral', 'Flecha con efecto', 'Escudo',
+          'Casco de cuero', 'Peto de cuero', 'Pantalones de cuero', 'Botas de cuero',
+          'Casco de cota de malla', 'Peto de cota de malla', 'Pantalones de cota de malla', 'Botas de cota de malla',
+          'Casco de hierro', 'Peto de hierro', 'Pantalones de hierro', 'Botas de hierro',
+          'Casco de oro', 'Peto de oro', 'Pantalones de oro', 'Botas de oro',
+          'Casco de diamante', 'Peto de diamante', 'Pantalones de diamante', 'Botas de diamante',
+          'Casco de netherita', 'Peto de netherita', 'Pantalones de netherita', 'Botas de netherita',
+          'Caparazón de tortuga', 'Élitros', 'Tótem de la inmortalidad', 'Armadura de lobo',
+          'Barda de cuero para caballo', 'Barda de hierro para caballo', 'Barda de oro para caballo', 'Barda de diamante para caballo',
+          'Cabeza de jugador', 'Cabeza de zombi', 'Cabeza de creeper', 'Calavera de esqueleto', 'Calavera de esqueleto Wither', 'Cabeza de piglin', 'Cabeza de dragón'
+        ]
+      },
+      {
+        category: 'Herramientas y utilidades',
+        icon: '⛏️',
+        items: [
+          'Pico de madera', 'Pico de piedra', 'Pico de hierro', 'Pico de oro', 'Pico de diamante', 'Pico de netherita',
+          'Hacha de madera', 'Hacha de piedra', 'Hacha de hierro', 'Hacha de oro', 'Hacha de diamante', 'Hacha de netherita',
+          'Pala de madera', 'Pala de piedra', 'Pala de hierro', 'Pala de oro', 'Pala de diamante', 'Pala de netherita',
+          'Azada de madera', 'Azada de piedra', 'Azada de hierro', 'Azada de oro', 'Azada de diamante', 'Azada de netherita',
+          'Tijeras', 'Mechero', 'Caña de pescar', 'Caña con zanahoria', 'Caña con hongo distorsionado',
+          'Pincel', 'Catalejo', 'Brújula', 'Brújula de recuperación', 'Reloj', 'Mapa', 'Mapa vacío', 'Mapa de explorador',
+          'Cubo', 'Cubo de agua', 'Cubo de lava', 'Cubo de leche', 'Cubo de nieve polvo', 'Cubo con bacalao', 'Cubo con salmón', 'Cubo con pez tropical', 'Cubo con pez globo', 'Cubo con ajolote', 'Cubo con renacuajo',
+          'Rienda', 'Etiqueta', 'Saco (Bundle)', 'Montura', 'Libro y pluma', 'Libro escrito', 'Libro', 'Papel', 'Pluma', 'Saco de tinta', 'Saco de tinta brillante', 'Cuerno de cabra'
+        ]
+      },
+      {
+        category: 'Encantamientos y herrería',
+        icon: '📘',
+        items: [
+          'Libro encantado', 'Libro encantado: Reparación', 'Libro encantado: Irrompibilidad III', 'Libro encantado: Fortuna III', 'Libro encantado: Toque de seda',
+          'Libro encantado: Eficiencia V', 'Libro encantado: Filo V', 'Libro encantado: Botín III', 'Libro encantado: Protección IV', 'Libro encantado: Caída de pluma IV',
+          'Libro encantado: Empuje II', 'Libro encantado: Aspecto ígneo II', 'Libro encantado: Infinidad', 'Libro encantado: Poder V', 'Libro encantado: Llama', 'Libro encantado: Lealtad III', 'Libro encantado: Conductividad', 'Libro encantado: Canalización', 'Libro encantado: Densidad V', 'Libro encantado: Brecha IV', 'Libro encantado: Ráfaga de viento III',
+          'Plantilla de mejora de netherita',
+          'Molde de herrería: Centinela', 'Molde de herrería: Dunas', 'Molde de herrería: Costa', 'Molde de herrería: Salvaje', 'Molde de herrería: Guardia', 'Molde de herrería: Ojo',
+          'Molde de herrería: Vex', 'Molde de herrería: Marea', 'Molde de herrería: Hocico', 'Molde de herrería: Costilla', 'Molde de herrería: Espira',
+          'Molde de herrería: Silencio', 'Molde de herrería: Buscador', 'Molde de herrería: Moldeador', 'Molde de herrería: Anfitrión', 'Molde de herrería: Elevador', 'Molde de herrería: Flujo', 'Molde de herrería: Tornillo',
+          'Frasco con experiencia', 'Yunque', 'Mesa de encantamientos', 'Mesa de herrería', 'Afiladora', 'Estantería'
+        ]
+      },
+      {
+        category: 'Bloques de construcción',
+        icon: '🧱',
+        items: [
+          'Piedra', 'Roca (Cobblestone)', 'Piedra lisa', 'Ladrillos de piedra', 'Ladrillos de piedra musgosos', 'Ladrillos de piedra agrietados', 'Ladrillos de piedra cincelados', 'Roca musgosa',
+          'Granito', 'Granito pulido', 'Diorita', 'Diorita pulida', 'Andesita', 'Andesita pulida',
+          'Pizarra profunda', 'Pizarra profunda labrada', 'Pizarra profunda pulida', 'Ladrillos de pizarra profunda', 'Azulejos de pizarra profunda',
+          'Toba', 'Toba pulida', 'Ladrillos de toba', 'Calcita', 'Basalto', 'Basalto pulido', 'Basalto liso',
+          'Piedra negra', 'Piedra negra pulida', 'Ladrillos de piedra negra pulida', 'Piedra negra áurea',
+          'Obsidiana', 'Obsidiana llorosa', 'Tierra', 'Tierra infértil', 'Tierra enraizada', 'Bloque de césped', 'Podsol', 'Micelio', 'Camino de tierra', 'Barro', 'Barro compacto', 'Ladrillos de barro',
+          'Arena', 'Arena roja', 'Arenisca', 'Arenisca lisa', 'Arenisca cortada', 'Arenisca roja', 'Grava', 'Arcilla', 'Ladrillos', 'Bloque de nieve', 'Nieve polvo', 'Hielo', 'Hielo compacto', 'Hielo azul',
+          'Cristal', 'Panel de cristal', 'Cristal tintado', 'Bloque de cobre', 'Cobre cortado', 'Cobre oxidado', 'Rejilla de cobre', 'Lámpara de cobre',
+          'Terracota', 'Terracota blanca', 'Terracota naranja', 'Terracota magenta', 'Terracota azul claro', 'Terracota amarilla', 'Terracota verde lima', 'Terracota rosa', 'Terracota gris', 'Terracota gris claro', 'Terracota cian', 'Terracota morada', 'Terracota azul', 'Terracota marrón', 'Terracota verde', 'Terracota roja', 'Terracota negra',
+          'Hormigón blanco', 'Hormigón naranja', 'Hormigón magenta', 'Hormigón azul claro', 'Hormigón amarillo', 'Hormigón verde lima', 'Hormigón rosa', 'Hormigón gris', 'Hormigón gris claro', 'Hormigón cian', 'Hormigón morado', 'Hormigón azul', 'Hormigón marrón', 'Hormigón verde', 'Hormigón rojo', 'Hormigón negro',
+          'Polvo de hormigón blanco', 'Polvo de hormigón negro', 'Polvo de hormigón rojo', 'Polvo de hormigón azul', 'Polvo de hormigón verde', 'Polvo de hormigón amarillo',
+          'Lana blanca', 'Lana naranja', 'Lana magenta', 'Lana azul claro', 'Lana amarilla', 'Lana verde lima', 'Lana rosa', 'Lana gris', 'Lana gris claro', 'Lana cian', 'Lana morada', 'Lana azul', 'Lana marrón', 'Lana verde', 'Lana roja', 'Lana negra',
+          'Prismarina', 'Ladrillos de prismarina', 'Prismarina oscura', 'Linterna del mar', 'Esponja', 'Esponja mojada',
+          'Piedra del End', 'Ladrillos de piedra del End', 'Bloque de purpur', 'Pilar de purpur',
+          'Infiernapiedra', 'Ladrillos del Nether', 'Ladrillos rojos del Nether', 'Arena de almas', 'Tierra de almas', 'Bloque de magma', 'Piedra luminosa', 'Hongo brillante (Shroomlight)',
+          'Bloque de hueso', 'Bloque de heno', 'Bloque de slime', 'Bloque de miel', 'Bloque de verruga del Nether', 'Bloque de musgo', 'Bloque de espeleotema', 'Espeleotema puntiagudo', 'Bloque de sculk', 'Catalizador de sculk'
+        ]
+      },
+      {
+        category: 'Madera y naturaleza',
+        icon: '🌳',
+        items: [
+          'Tronco de roble', 'Tablones de roble', 'Madera de roble sin corteza', 'Brote de roble', 'Hojas de roble',
+          'Tronco de abeto', 'Tablones de abeto', 'Brote de abeto', 'Hojas de abeto',
+          'Tronco de abedul', 'Tablones de abedul', 'Brote de abedul', 'Hojas de abedul',
+          'Tronco de jungla', 'Tablones de jungla', 'Brote de jungla', 'Hojas de jungla',
+          'Tronco de acacia', 'Tablones de acacia', 'Brote de acacia', 'Hojas de acacia',
+          'Tronco de roble oscuro', 'Tablones de roble oscuro', 'Brote de roble oscuro', 'Hojas de roble oscuro',
+          'Tronco de manglar', 'Tablones de manglar', 'Propágulo de manglar', 'Raíces de manglar', 'Hojas de manglar',
+          'Tronco de cerezo', 'Tablones de cerezo', 'Brote de cerezo', 'Hojas de cerezo', 'Pétalos rosas',
+          'Tronco de roble pálido', 'Tablones de roble pálido', 'Brote de roble pálido', 'Musgo pálido',
+          'Bloque de bambú', 'Tablones de bambú', 'Bambú', 'Mosaico de bambú',
+          'Tallo carmesí', 'Tablones carmesíes', 'Hongo carmesí',
+          'Tallo distorsionado', 'Tablones distorsionados', 'Hongo distorsionado',
+          'Amapola', 'Diente de león', 'Orquídea azul', 'Allium', 'Tulipán rojo', 'Tulipán naranja', 'Tulipán blanco', 'Tulipán rosa', 'Margarita', 'Aciano', 'Lirio del valle', 'Rosa de Wither', 'Girasol', 'Lila', 'Rosal', 'Peonía', 'Flor de esporas', 'Antorchaflor', 'Planta de jarro',
+          'Cactus', 'Caña de azúcar', 'Enredaderas', 'Liquen brillante', 'Nenúfar', 'Azalea', 'Azalea florecida', 'Césped alto', 'Helecho', 'Champiñón rojo', 'Champiñón marrón', 'Coral', 'Pepino de mar', 'Alga marina', 'Huevo de tortuga', 'Huevo de sniffer', 'Telaraña'
+        ]
+      },
+      {
+        category: 'Comida y cultivos',
+        icon: '🍎',
+        items: [
+          'Manzana', 'Manzana dorada', 'Manzana dorada encantada', 'Pan', 'Filete', 'Filete crudo', 'Chuleta de cerdo cocinada', 'Chuleta de cerdo cruda',
+          'Pollo asado', 'Pollo crudo', 'Cordero cocinado', 'Cordero crudo', 'Conejo asado', 'Conejo crudo',
+          'Bacalao cocinado', 'Bacalao crudo', 'Salmón cocinado', 'Salmón crudo', 'Pez tropical', 'Pez globo',
+          'Patata', 'Patata asada', 'Patata venenosa', 'Zanahoria', 'Zanahoria dorada', 'Remolacha', 'Semillas de trigo', 'Trigo', 'Semillas de calabaza', 'Calabaza', 'Calabaza tallada', 'Semillas de melón', 'Sandía', 'Rodaja de sandía', 'Rodaja de sandía reluciente',
+          'Bayas dulces', 'Bayas luminosas', 'Cacao', 'Fruta de chorus', 'Tarta', 'Tarta de calabaza', 'Galleta',
+          'Estofado de champiñones', 'Estofado de conejo', 'Sopa de remolacha', 'Estofado sospechoso',
+          'Frasco de miel', 'Panal', 'Azúcar', 'Huevo', 'Ojo de araña', 'Carne podrida'
+        ]
+      },
+      {
+        category: 'Pociones y alquimia',
+        icon: '🧪',
+        items: [
+          'Frasco de cristal', 'Frasco con agua', 'Poción rara', 'Soporte para pociones', 'Caldero',
+          'Verruga del Nether', 'Polvo de blaze', 'Vara de blaze', 'Lágrima de ghast', 'Crema de magma', 'Ojo de araña fermentado',
+          'Membrana de fantasma', 'Pata de conejo', 'Pólvora', 'Aliento de dragón',
+          'Poción de curación', 'Poción de curación II', 'Poción de regeneración', 'Poción de regeneración II',
+          'Poción de rapidez', 'Poción de rapidez II', 'Poción de fuerza', 'Poción de fuerza II',
+          'Poción de resistencia al fuego', 'Poción de visión nocturna', 'Poción de invisibilidad',
+          'Poción de respiración acuática', 'Poción de caída lenta', 'Poción de salto', 'Poción de veneno', 'Poción de daño', 'Poción de debilidad', 'Poción de lentitud',
+          'Poción de maestro tortuga', 'Poción de infestación', 'Poción de telaraña', 'Poción de baba', 'Poción de ráfaga de viento',
+          'Poción arrojadiza', 'Poción persistente'
+        ]
+      },
+      {
+        category: 'Redstone y mecanismos',
+        icon: '⚙️',
+        items: [
+          'Antorcha de redstone', 'Repetidor de redstone', 'Comparador de redstone', 'Bloque de observador', 'Pistón', 'Pistón pegajoso',
+          'Dispensador', 'Soltador', 'Tolva', 'Fabricador (Crafter)', 'Atril', 'Diana', 'Pararrayos', 'Sensor de luz solar',
+          'Sensor de sculk', 'Sensor de sculk calibrado', 'Lámpara de redstone', 'TNT', 'Bloque musical',
+          'Palanca', 'Botón de piedra', 'Botón de madera', 'Placa de presión', 'Gancho de cuerda', 'Cuerda', 'Trampilla de hierro', 'Puerta de hierro',
+          'Vía', 'Vía propulsora', 'Vía detectora', 'Vía activadora', 'Vagoneta', 'Vagoneta con cofre', 'Vagoneta con tolva', 'Vagoneta con horno', 'Vagoneta con TNT'
+        ]
+      },
+      {
+        category: 'Decoración y estaciones',
+        icon: '🛋️',
+        items: [
+          'Mesa de trabajo', 'Horno', 'Alto horno', 'Ahumador', 'Cofre', 'Cofre trampa', 'Cofre de Ender', 'Barril',
+          'Caja de shulker', 'Caja de shulker blanca', 'Caja de shulker negra', 'Caja de shulker roja', 'Caja de shulker azul', 'Caja de shulker verde', 'Caja de shulker amarilla', 'Caja de shulker morada', 'Caja de shulker cian', 'Caja de shulker rosa',
+          'Cama blanca', 'Cama roja', 'Cama azul', 'Cama verde', 'Cama negra', 'Cama morada',
+          'Antorcha', 'Antorcha de almas', 'Farol', 'Farol de almas', 'Vela', 'Fogata', 'Fogata de almas', 'Linterna de rana (ocre)', 'Linterna de rana (verdosa)', 'Linterna de rana (nacarada)',
+          'Estándar', 'Cuadro', 'Marco', 'Marco brillante', 'Soporte para armaduras', 'Maceta', 'Vasija decorada',
+          'Cortapiedras', 'Mesa de cartografía', 'Mesa de emplumado', 'Telar', 'Estantería cincelada', 'Compostador', 'Campana', 'Altiplano de resina', 'Escalera', 'Losa', 'Valla', 'Puerta de valla', 'Muro', 'Puerta', 'Trampilla', 'Cartel', 'Cartel colgante', 'Alfombra', 'Jarrón de flores', 'Cadena', 'Barrotes de hierro', 'Andamio'
+        ]
+      },
+      {
+        category: 'Nether, End y especiales',
+        icon: '🔮',
+        items: [
+          'Estrella del Nether', 'Faro (Beacon)', 'Conducto', 'Corazón del mar', 'Nexo de reaparición', 'Piedra imán (Lodestone)',
+          'Perla de Ender', 'Ojo de Ender', 'Cristal del End', 'Huevo de dragón', 'Caparazón de shulker',
+          'Palo de madera', 'Cuero', 'Piel de conejo', 'Hilo', 'Bola de slime', 'Caparazón de nautilo', 'Escama de tortuga', 'Escama de armadillo',
+          'Hueso', 'Polvo de hueso', 'Bola de nieve', 'Ladrillo del Nether', 'Llave de desafío', 'Llave ominosa', 'Frasco ominoso', 'Estandarte ominoso',
+          'Fragmento de disco', 'Bote de roble', 'Bote de abeto', 'Bote con cofre', 'Balsa de bambú', 'Fuego artificial', 'Estrella de fuego artificial',
+          'Corazón de creaking'
+        ]
+      },
+      {
+        category: 'Discos de música',
+        icon: '💿',
+        items: [
+          'Disco de música: 13', 'Disco de música: cat', 'Disco de música: blocks', 'Disco de música: chirp', 'Disco de música: far',
+          'Disco de música: mall', 'Disco de música: mellohi', 'Disco de música: stal', 'Disco de música: strad', 'Disco de música: ward',
+          'Disco de música: 11', 'Disco de música: wait', 'Disco de música: Pigstep', 'Disco de música: otherside', 'Disco de música: 5',
+          'Disco de música: Relic', 'Disco de música: Creator', 'Disco de música: Creator (Caja musical)', 'Disco de música: Precipice'
+        ]
+      },
+      {
+        category: 'Tintes',
+        icon: '🎨',
+        items: [
+          'Tinte blanco', 'Tinte naranja', 'Tinte magenta', 'Tinte azul claro', 'Tinte amarillo', 'Tinte verde lima', 'Tinte rosa', 'Tinte gris',
+          'Tinte gris claro', 'Tinte cian', 'Tinte morado', 'Tinte azul', 'Tinte marrón', 'Tinte verde', 'Tinte rojo', 'Tinte negro'
+        ]
+      }
+    ];
+
+    function buildBaseCatalog() {
+      const list = [];
+      let idx = 1;
+      for (const group of CATALOG_GROUPS) {
+        for (const name of group.items) {
+          list.push({
+            id: 'mc_' + (idx++),
+            name,
+            category: group.category,
+            icon: group.icon,
+            isCustom: false
+          });
+        }
+      }
+      return list;
+    }
+
+    const BASE_CATALOG = buildBaseCatalog();
+
+    // =========================================================================
+    // 4. ESTADO DE LA APP
+    // =========================================================================
+    let state = {
+      currentUser: null,
+      activeTab: 'market', // 'market' | 'mine' | 'catalog'
+      listings: [],
+      customItems: [],
+      selectedItem: null,
+      firebaseReady: false,
+      db: null,
+      auth: null,
+      unsubListings: null,
+      unsubCustomItems: null,
+      pendingDeleteId: null,
+      pendingDeleteType: null // 'listing' | 'customItem'
+    };
+
+    const LS_KEYS = {
+      sessionUserId: 'tcf_session_user_id',
+      localListings: 'tcf_local_listings',
+      localCustomItems: 'tcf_local_custom_items'
+    };
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function getFullCatalog() {
+      return [...state.customItems.map(i => ({ ...i, isCustom: true })), ...BASE_CATALOG];
+    }
+
+    function getAllCategories() {
+      const cats = new Set(['Personalizados (Admin)']);
+      for (const g of CATALOG_GROUPS) cats.add(g.category);
+      for (const i of state.customItems) {
+        if (i.category) cats.add(i.category);
+      }
+      return Array.from(cats);
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATIONS
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+        info: 'bg-sky-950/95 border-sky-500/50 text-sky-100',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-100'
+      };
+      el.className = `toast-enter pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return 'Ahora';
+      const ms = typeof ts === 'number' ? ts : (ts.toMillis ? ts.toMillis() : Date.now());
+      const diff = Math.max(0, Date.now() - ms);
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'Justo ahora';
+      if (mins < 60) return `Hace ${mins} min`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `Hace ${hrs} h`;
+      const days = Math.floor(hrs / 24);
+      if (days === 1) return 'Ayer';
+      if (days < 7) return `Hace ${days} días`;
+      return new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    }
+
+    // =========================================================================
+    // 6. FIREBASE CONEXIÓN + MODO LOCAL DE RESPALDO
+    // =========================================================================
+    function updateDbStatusUI(connected, label, warningDetail) {
+      const dot = document.getElementById('db-dot');
+      const txt = document.getElementById('db-status-text');
+      const lDot = document.getElementById('login-db-dot');
+      const lTxt = document.getElementById('login-db-status');
+      const warn = document.getElementById('firebase-warning');
+      const warnText = document.getElementById('firebase-warning-detail');
+
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = label || 'Conectado a Firestore';
+        lDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        lTxt.textContent = 'En línea';
+        warn.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = label || 'Modo local';
+        lDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        lTxt.textContent = 'Modo local';
+        if (warningDetail) {
+          warnText.textContent = warningDetail;
+          warn.classList.remove('hidden');
+        }
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const rawL = safeStorageGet(LS_KEYS.localListings);
+        state.listings = rawL ? JSON.parse(rawL) : [];
+      } catch (e) { state.listings = []; }
+      try {
+        const rawC = safeStorageGet(LS_KEYS.localCustomItems);
+        state.customItems = rawC ? JSON.parse(rawC) : [];
+      } catch (e) { state.customItems = []; }
+      renderAll();
+    }
+
+    function saveLocalListings() {
+      safeStorageSet(LS_KEYS.localListings, JSON.stringify(state.listings));
+    }
+    function saveLocalCustomItems() {
+      safeStorageSet(LS_KEYS.localCustomItems, JSON.stringify(state.customItems));
+    }
+
+    async function initFirebase() {
+      if (typeof firebase === 'undefined') {
+        updateDbStatusUI(false, 'Modo local (sin SDK)', 'No se pudo cargar Firebase desde la red. Puedes usar y probar la tienda en modo local.');
+        loadLocalFallback();
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        state.auth = firebase.auth();
+        state.db = firebase.firestore();
+
+        // Intentar Autenticación Anónima para cumplir reglas privadas (request.auth != null)
+        try {
+          if (!state.auth.currentUser) {
+            await state.auth.signInAnonymously();
+          }
+        } catch (authErr) {
+          // Si Anonymous Auth no está activado aún, intentamos leer Firestore igual
+          console.warn('Auth anónima no disponible:', authErr && authErr.code);
+        }
+
+        // Limpiar listeners previos si existían
+        if (state.unsubListings) state.unsubListings();
+        if (state.unsubCustomItems) state.unsubCustomItems();
+
+        state.unsubListings = state.db.collection('listings')
+          .orderBy('createdAtMs', 'desc')
+          .onSnapshot(
+            (snap) => {
+              state.firebaseReady = true;
+              state.listings = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+              updateDbStatusUI(true, 'Firestore en vivo');
+              renderAll();
+            },
+            (err) => {
+              state.firebaseReady = false;
+              const code = err && err.code ? ` (${err.code})` : '';
+              updateDbStatusUI(
+                false,
+                'Modo local',
+                `Firestore rechazó la conexión${code}. Asegúrate de actualizar las reglas de Firestore y activar "Anónimo" en Authentication → Sign-in method.`
+              );
+              loadLocalFallback();
+            }
+          );
+
+        state.unsubCustomItems = state.db.collection('custom_items')
+          .orderBy('createdAtMs', 'desc')
+          .onSnapshot(
+            (snap) => {
+              state.customItems = snap.docs.map(doc => ({ id: doc.id, ...doc.data(), isCustom: true }));
+              populateCategorySelects();
+              renderAll();
+            },
+            (err) => {
+              console.warn('No se pudieron leer custom_items:', err && err.code);
+            }
+          );
+      } catch (err) {
+        state.firebaseReady = false;
+        updateDbStatusUI(false, 'Modo local', 'Error al inicializar Firebase. Verifica la configuración e inténtalo de nuevo.');
+        loadLocalFallback();
+      }
+    }
+
+    // =========================================================================
+    // 7. LOGIN / SESIÓN
+    // =========================================================================
+    function loginWithCode(rawCode) {
+      const normalized = rawCode.trim().toUpperCase();
+      const user = USERS.find(u => u.code.toUpperCase() === normalized);
+      if (!user) return false;
+      state.currentUser = user;
+      safeStorageSet(LS_KEYS.sessionUserId, user.id);
+      enterApp();
+      return true;
+    }
+
+    function enterApp() {
+      const u = state.currentUser;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      const avatar = document.getElementById('profile-avatar');
+      avatar.textContent = u.initials;
+      avatar.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-extrabold text-white shadow-inner border-2 border-white/15 shrink-0 bg-gradient-to-br ${u.color}`;
+
+      document.getElementById('profile-name').textContent = u.name;
+      const roleBadge = document.getElementById('profile-role-badge');
+      const adminBtn = document.getElementById('btn-open-admin');
+
+      if (u.role === 'admin') {
+        roleBadge.textContent = 'Admin';
+        roleBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        adminBtn.classList.remove('hidden');
+      } else {
+        roleBadge.textContent = 'Jugador';
+        roleBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25';
+        adminBtn.classList.add('hidden');
+      }
+
+      populateSellerFilter();
+      populateCategorySelects();
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function logout() {
+      state.currentUser = null;
+      safeStorageRemove(LS_KEYS.sessionUserId);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('access-code-input').value = '';
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. POBLAR SELECTORES
+    // =========================================================================
+    function populateSellerFilter() {
+      const sel = document.getElementById('filter-seller');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Todos los vendedores</option>' +
+        USERS.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join('');
+      sel.value = prev;
+    }
+
+    function populateCategorySelects() {
+      const cats = getAllCategories();
+      const opts = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      ['filter-category', 'filter-catalog-cat', 'picker-category'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = (id === 'picker-category' ? '<option value="">Todas</option>' : '<option value="">Todas las categorías</option>') + opts;
+        el.value = prev;
+      });
+
+      const adminCat = document.getElementById('admin-item-category');
+      if (adminCat) {
+        const prev = adminCat.value;
+        adminCat.innerHTML = opts;
+        if (cats.includes(prev)) adminCat.value = prev;
+        else adminCat.value = 'Personalizados (Admin)';
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDERIZADO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      if (!state.currentUser) return;
+
+      const myListings = state.listings.filter(l => l.sellerId === state.currentUser.id);
+      document.getElementById('profile-my-count').textContent = myListings.length;
+      document.getElementById('profile-total-count').textContent = state.listings.length;
+      document.getElementById('catalog-count').textContent = getFullCatalog().length;
+
+      if (state.activeTab === 'catalog') {
+        document.getElementById('listings-panel').classList.add('hidden');
+        document.getElementById('market-filters').classList.add('hidden');
+        document.getElementById('catalog-panel').classList.remove('hidden');
+        renderCatalogView();
+      } else {
+        document.getElementById('listings-panel').classList.remove('hidden');
+        document.getElementById('market-filters').classList.remove('hidden');
+        document.getElementById('catalog-panel').classList.add('hidden');
+        renderListings();
+      }
+
+      if (state.currentUser.role === 'admin') {
+        renderAdminCustomItemsList();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderListings() {
+      const grid = document.getElementById('listings-grid');
+      const empty = document.getElementById('listings-empty');
+
+      const search = (document.getElementById('search-listings').value || '').trim().toLowerCase();
+      const sellerFilter = document.getElementById('filter-seller').value;
+      const catFilter = document.getElementById('filter-category').value;
+
+      let filtered = state.listings.slice();
+
+      if (state.activeTab === 'mine') {
+        filtered = filtered.filter(l => l.sellerId === state.currentUser.id);
+      } else if (sellerFilter) {
+        filtered = filtered.filter(l => l.sellerId === sellerFilter);
+      }
+
+      if (catFilter) {
+        filtered = filtered.filter(l => l.itemCategory === catFilter);
+      }
+
+      if (search) {
+        filtered = filtered.filter(l =>
+          (l.itemName || '').toLowerCase().includes(search) ||
+          (l.price || '').toLowerCase().includes(search) ||
+          (l.description || '').toLowerCase().includes(search) ||
+          (l.sellerName || '').toLowerCase().includes(search)
+        );
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const sellerUser = USERS.find(u => u.id === item.sellerId);
+        const avatarGrad = sellerUser ? sellerUser.color : 'from-slate-600 to-slate-700';
+        const initials = sellerUser ? sellerUser.initials : (item.sellerName || '?').slice(0, 2).toUpperCase();
+        const canManage = state.currentUser.id === item.sellerId || state.currentUser.role === 'admin';
+        const isSold = item.status === 'vendido';
+
+        return `
+          <article class="mc-card rounded-2xl p-4 flex flex-col justify-between gap-4 ${isSold ? 'opacity-70' : ''}">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-xl bg-[#0b1116] border border-[#263544] flex items-center justify-center text-2xl shrink-0">
+                    ${escapeHtml(item.itemIcon || '📦')}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.itemName)}</h3>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.itemCategory || 'Minecraft')}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                  isSold
+                    ? 'bg-slate-700 text-slate-300 border border-slate-600'
+                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                }">
+                  ${isSold ? 'Vendido' : 'Disponible'}
+                </span>
+              </div>
+
+              <div class="bg-[#0b1116] border border-amber-500/25 rounded-xl px-3 py-2">
+                <span class="block text-[10px] uppercase tracking-wider font-semibold text-amber-400/90">Precio / Cambio</span>
+                <p class="text-sm font-semibold text-amber-200 mt-0.5 break-words">${escapeHtml(item.price)}</p>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line break-words">
+                ${escapeHtml(item.description)}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-[#263544] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${avatarGrad} flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                  ${escapeHtml(initials)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(item.sellerName)}</p>
+                  <p class="text-[10px] text-slate-500">${formatRelativeDate(item.createdAtMs)}</p>
+                </div>
+              </div>
+
+              ${canManage ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-action="toggle-sold"
+                    data-id="${escapeHtml(item.id)}"
+                    class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${
+                      isSold
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25'
+                        : 'bg-sky-500/15 border-sky-500/30 text-sky-300 hover:bg-sky-500/25'
+                    }"
+                    title="${isSold ? 'Marcar disponible' : 'Marcar vendido'}"
+                  >
+                    ${isSold ? 'Reactivar' : 'Vendido'}
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete-listing"
+                    data-id="${escapeHtml(item.id)}"
+                    class="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-300 hover:bg-rose-500/25 transition cursor-pointer"
+                    title="Eliminar"
+                  >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCatalogView() {
+      const grid = document.getElementById('catalog-grid');
+      const q = (document.getElementById('search-catalog').value || '').trim().toLowerCase();
+      const cat = document.getElementById('filter-catalog-cat').value;
+
+      let items = getFullCatalog();
+      if (cat) items = items.filter(i => i.category === cat);
+      if (q) items = items.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+
+      const slice = items.slice(0, 200);
+      grid.innerHTML = slice.map(i => `
+        <button
+          type="button"
+          data-quick-sell-name="${escapeHtml(i.name)}"
+          data-quick-sell-cat="${escapeHtml(i.category)}"
+          data-quick-sell-icon="${escapeHtml(i.icon)}"
+          class="text-left bg-[#131c24] hover:bg-[#1a2835] border ${i.isCustom ? 'border-amber-500/40' : 'border-[#263544]'} hover:border-emerald-400/50 rounded-xl p-3 transition flex items-start gap-2.5 cursor-pointer"
+        >
+          <span class="text-xl shrink-0">${escapeHtml(i.icon)}</span>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-100 leading-tight break-words">${escapeHtml(i.name)}</p>
+            <p class="text-[10px] ${i.isCustom ? 'text-amber-400' : 'text-slate-500'} truncate mt-0.5">${i.isCustom ? '★ Personalizado' : escapeHtml(i.category)}</p>
+          </div>
+        </button>
+      `).join('');
+
+      if (!slice.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-sm text-slate-400 py-8">No se encontraron ítems con ese filtro.</div>';
+      }
+    }
+
+    // =========================================================================
+    // 10. SELECTOR DE ÍTEMS EN MODAL DE VENTA
+    // =========================================================================
+    function renderPickerList() {
+      const list = document.getElementById('picker-list');
+      const q = (document.getElementById('picker-search').value || '').trim().toLowerCase();
+      const cat = document.getElementById('picker-category').value;
+
+      let items = getFullCatalog();
+      if (cat) items = items.filter(i => i.category === cat);
+      if (q) items = items.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+
+      const slice = items.slice(0, 80);
+      if (!slice.length) {
+        list.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No se encontró ningún ítem.</div>';
+        return;
+      }
+
+      list.innerHTML = slice.map(i => `
+        <button
+          type="button"
+          data-pick-name="${escapeHtml(i.name)}"
+          data-pick-cat="${escapeHtml(i.category)}"
+          data-pick-icon="${escapeHtml(i.icon)}"
+          class="w-full text-left px-3 py-2 hover:bg-emerald-500/10 flex items-center gap-2.5 transition cursor-pointer"
+        >
+          <span class="text-lg shrink-0">${escapeHtml(i.icon)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs sm:text-sm font-medium text-slate-100 truncate">${escapeHtml(i.name)}</p>
+            <p class="text-[10px] ${i.isCustom ? 'text-amber-400' : 'text-slate-500'} truncate">${i.isCustom ? '★ Agregado por René' : escapeHtml(i.category)}</p>
+          </div>
+          <span class="text-[10px] text-emerald-400 font-semibold shrink-0">Elegir</span>
+        </button>
+      `).join('');
+    }
+
+    function setSelectedItem(item) {
+      state.selectedItem = item;
+      const disp = document.getElementById('selected-item-display');
+      const box = document.getElementById('item-picker-box');
+      const err = document.getElementById('picker-error');
+
+      if (item) {
+        document.getElementById('selected-item-icon').textContent = item.icon || '📦';
+        document.getElementById('selected-item-name').textContent = item.name;
+        document.getElementById('selected-item-cat').textContent = item.category;
+        disp.classList.remove('hidden');
+        box.classList.add('hidden');
+        err.classList.add('hidden');
+      } else {
+        disp.classList.add('hidden');
+        box.classList.remove('hidden');
+        renderPickerList();
+      }
+    }
+
+    function openSellModal(presetItem = null) {
+      document.getElementById('sell-form').reset();
+      document.getElementById('picker-error').classList.add('hidden');
+      setSelectedItem(presetItem);
+      document.getElementById('sell-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSellModal() {
+      document.getElementById('sell-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. PANEL ADMIN (SOLO RENÉ)
+    // =========================================================================
+    function renderAdminCustomItemsList() {
+      const container = document.getElementById('custom-items-list');
+      document.getElementById('custom-items-count').textContent = state.customItems.length;
+      if (!state.customItems.length) {
+        container.innerHTML = '<p class="text-xs text-slate-500 italic">Aún no has creado ítems personalizados.</p>';
+        return;
+      }
+      container.innerHTML = state.customItems.map(i => `
+        <div class="flex items-center justify-between gap-2 bg-[#0b1116] border border-[#263544] rounded-xl px-3 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base">${escapeHtml(i.icon)}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(i.name)}</p>
+              <p class="text-[10px] text-amber-400/90 truncate">${escapeHtml(i.category)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-action="delete-custom-item"
+            data-id="${escapeHtml(i.id)}"
+            class="text-rose-400 hover:text-rose-300 p-1 cursor-pointer"
+            title="Eliminar ítem personalizado"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAdminModal() {
+      if (!state.currentUser || state.currentUser.role !== 'admin') return;
+      populateCategorySelects();
+      renderAdminCustomItemsList();
+      document.getElementById('admin-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 12. OPERACIONES CRUD (FIRESTORE + RESPALDO LOCAL)
+    // =========================================================================
+    async function createListing({ item, price, description }) {
+      const payload = {
+        sellerId: state.currentUser.id,
+        sellerName: state.currentUser.name,
+        itemName: item.name,
+        itemCategory: item.category,
+        itemIcon: item.icon || '📦',
+        price: price.trim(),
+        description: description.trim(),
+        status: 'disponible',
+        createdAtMs: Date.now()
+      };
+
+      if (state.firebaseReady && state.db) {
+        await state.db.collection('listings').add(payload);
+      } else {
+        state.listings.unshift({ id: 'loc_' + Date.now(), ...payload });
+        saveLocalListings();
+        renderAll();
+      }
+      showToast(`"${item.name}" publicado en la tienda`, 'success');
+    }
+
+    async function toggleListingSold(id) {
+      const target = state.listings.find(l => l.id === id);
+      if (!target) return;
+      const nextStatus = target.status === 'vendido' ? 'disponible' : 'vendido';
+
+      if (state.firebaseReady && state.db) {
+        await state.db.collection('listings').doc(id).update({ status: nextStatus });
+      } else {
+        target.status = nextStatus;
+        saveLocalListings();
+        renderAll();
+      }
+      showToast(nextStatus === 'vendido' ? 'Marcado como vendido' : 'Producto reactivado', 'info');
+    }
+
+    async function deleteListing(id) {
+      if (state.firebaseReady && state.db) {
+        await state.db.collection('listings').doc(id).delete();
+      } else {
+        state.listings = state.listings.filter(l => l.id !== id);
+        saveLocalListings();
+        renderAll();
+      }
+      showToast('Publicación eliminada', 'info');
+    }
+
+    async function addCustomItem({ name, category, icon }) {
+      const payload = {
+        name: name.trim(),
+        category: category || 'Personalizados (Admin)',
+        icon: (icon || '⭐').trim(),
+        createdBy: state.currentUser.name,
+        createdAtMs: Date.now()
+      };
+
+      if (state.firebaseReady && state.db) {
+        await state.db.collection('custom_items').add(payload);
+      } else {
+        state.customItems.unshift({ id: 'cust_' + Date.now(), ...payload, isCustom: true });
+        saveLocalCustomItems();
+        populateCategorySelects();
+        renderAll();
+      }
+      showToast(`Ítem "${payload.name}" agregado al catálogo`, 'success');
+    }
+
+    async function deleteCustomItem(id) {
+      if (state.firebaseReady && state.db) {
+        await state.db.collection('custom_items').doc(id).delete();
+      } else {
+        state.customItems = state.customItems.filter(i => i.id !== id);
+        saveLocalCustomItems();
+        renderAll();
+      }
+      showToast('Ítem personalizado eliminado', 'info');
+    }
+
+    // =========================================================================
+    // 13. CONFIRMACIÓN MODAL
+    // =========================================================================
+    function openConfirmModal(type, id, title, message) {
+      state.pendingDeleteType = type;
+      state.pendingDeleteId = id;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      state.pendingDeleteId = null;
+      state.pendingDeleteType = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 14. TABS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const buttons = {
+        market: document.getElementById('tab-market'),
+        mine: document.getElementById('tab-mine'),
+        catalog: document.getElementById('tab-catalog')
+      };
+      Object.entries(buttons).forEach(([k, btn]) => {
+        if (k === tab) {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer';
+        }
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 15. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Login form
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('access-code-input').value;
+        const err = document.getElementById('login-error');
+        if (!loginWithCode(code)) {
+          err.textContent = 'Código incorrecto. Verifica las letras y números e inténtalo de nuevo.';
+          err.classList.remove('hidden');
+        } else {
+          err.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('toggle-code-visibility').addEventListener('click', () => {
+        const input = document.getElementById('access-code-input');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      // Buttons
+      document.getElementById('btn-logout').addEventListener('click', logout);
+      document.getElementById('btn-open-sell-top').addEventListener('click', () => openSellModal());
+      document.getElementById('btn-open-sell-profile').addEventListener('click', () => openSellModal());
+      document.getElementById('btn-empty-sell').addEventListener('click', () => openSellModal());
+      document.getElementById('btn-close-sell').addEventListener('click', closeSellModal);
+      document.getElementById('btn-cancel-sell').addEventListener('click', closeSellModal);
+      document.getElementById('btn-clear-selected-item').addEventListener('click', () => setSelectedItem(null));
+
+      document.getElementById('btn-open-admin').addEventListener('click', openAdminModal);
+      document.getElementById('btn-close-admin').addEventListener('click', closeAdminModal);
+      document.getElementById('btn-cancel-admin').addEventListener('click', closeAdminModal);
+
+      document.getElementById('btn-retry-firebase').addEventListener('click', initFirebase);
+
+      // Tabs
+      document.getElementById('tab-market').addEventListener('click', () => switchTab('market'));
+      document.getElementById('tab-mine').addEventListener('click', () => switchTab('mine'));
+      document.getElementById('tab-catalog').addEventListener('click', () => switchTab('catalog'));
+
+      // Filters
+      document.getElementById('search-listings').addEventListener('input', renderListings);
+      document.getElementById('filter-seller').addEventListener('change', renderListings);
+      document.getElementById('filter-category').addEventListener('change', renderListings);
+
+      document.getElementById('search-catalog').addEventListener('input', renderCatalogView);
+      document.getElementById('filter-catalog-cat').addEventListener('change', renderCatalogView);
+
+      document.getElementById('picker-search').addEventListener('input', renderPickerList);
+      document.getElementById('picker-category').addEventListener('change', renderPickerList);
+
+      // Picker delegation
+      document.getElementById('picker-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pick-name]');
+        if (!btn) return;
+        setSelectedItem({
+          name: btn.getAttribute('data-pick-name'),
+          category: btn.getAttribute('data-pick-cat'),
+          icon: btn.getAttribute('data-pick-icon')
+        });
+      });
+
+      // Quick sell from catalog
+      document.getElementById('catalog-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-quick-sell-name]');
+        if (!btn) return;
+        openSellModal({
+          name: btn.getAttribute('data-quick-sell-name'),
+          category: btn.getAttribute('data-quick-sell-cat'),
+          icon: btn.getAttribute('data-quick-sell-icon')
+        });
+      });
+
+      // Submit listing
+      document.getElementById('sell-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.selectedItem) {
+          document.getElementById('picker-error').classList.remove('hidden');
+          return;
+        }
+        const price = document.getElementById('sell-price').value.trim();
+        const description = document.getElementById('sell-description').value.trim();
+        if (!price || !description) return;
+
+        const submitBtn = document.getElementById('btn-submit-sell');
+        submitBtn.disabled = true;
+        try {
+          await createListing({ item: state.selectedItem, price, description });
+          closeSellModal();
+        } catch (err) {
+          showToast('No se pudo publicar el producto. Revisa tu conexión o las reglas de Firestore.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      // Admin submit custom item
+      document.getElementById('admin-item-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('admin-item-name').value.trim();
+        const category = document.getElementById('admin-item-category').value;
+        const icon = document.getElementById('admin-item-icon').value.trim() || '⭐';
+        if (!name) return;
+
+        try {
+          await addCustomItem({ name, category, icon });
+          document.getElementById('admin-item-name').value = '';
+          document.getElementById('admin-item-icon').value = '⭐';
+        } catch (err) {
+          showToast('No se pudo guardar el ítem. Revisa las reglas de Firestore.', 'error');
+        }
+      });
+
+      // Listings delegation (sold / delete)
+      document.getElementById('listings-grid').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        if (action === 'toggle-sold') {
+          try { await toggleListingSold(id); } catch (err) { showToast('Error al actualizar el estado.', 'error'); }
+        } else if (action === 'delete-listing') {
+          openConfirmModal('listing', id, '¿Eliminar publicación?', 'Esta acción quitará el producto de la tienda para todos los usuarios.');
+        }
+      });
+
+      // Admin custom item delete delegation
+      document.getElementById('custom-items-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete-custom-item"]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        openConfirmModal('customItem', id, '¿Eliminar ítem personalizado?', 'Ya no aparecerá en el selector para nuevas ventas.');
+      });
+
+      // Confirm modal
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
+        const type = state.pendingDeleteType;
+        const id = state.pendingDeleteId;
+        closeConfirmModal();
+        if (!id) return;
+        try {
+          if (type === 'listing') await deleteListing(id);
+          else if (type === 'customItem') await deleteCustomItem(id);
+        } catch (err) {
+          showToast('No se pudo eliminar. Revisa tu conexión o permisos.', 'error');
+        }
+      });
+
+      // Restore session if exists
+      const savedId = safeStorageGet(LS_KEYS.sessionUserId);
+      if (savedId) {
+        const found = USERS.find(u => u.id === savedId);
+        if (found) {
+          state.currentUser = found;
+          enterApp();
+        }
+      }
+
+      // Connect Firebase
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
