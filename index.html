@@ -583,67 +583,209 @@
     // =========================================================================
     const CATALOG_GROUPS = [
       {
-        category: 'Minerales, lingotes y gemas',
-        icon: '💎',
-        items: [
-          'Carbón', 'Carbón vegetal', 'Bloque de carbón', 'Mena de carbón', 'Mena de carbón de pizarra profunda',
-          'Cobre en bruto', 'Bloque de cobre en bruto', 'Lingote de cobre', 'Mena de cobre', 'Mena de cobre de pizarra profunda',
-          'Hierro en bruto', 'Bloque de hierro en bruto', 'Lingote de hierro', 'Pepita de hierro', 'Bloque de hierro', 'Mena de hierro', 'Mena de hierro de pizarra profunda',
-          'Oro en bruto', 'Bloque de oro en bruto', 'Lingote de oro', 'Pepita de oro', 'Bloque de oro', 'Mena de oro', 'Mena de oro de pizarra profunda', 'Mena de oro del Nether',
-          'Polvo de redstone', 'Bloque de redstone', 'Mena de redstone', 'Mena de redstone de pizarra profunda',
-          'Lapislázuli', 'Bloque de lapislázuli', 'Mena de lapislázuli', 'Mena de lapislázuli de pizarra profunda',
-          'Diamante', 'Bloque de diamante', 'Mena de diamante', 'Mena de diamante de pizarra profunda',
-          'Esmeralda', 'Bloque de esmeralda', 'Mena de esmeralda', 'Mena de esmeralda de pizarra profunda',
-          'Cuarzo del Nether', 'Bloque de cuarzo', 'Mena de cuarzo del Nether',
-          'Escombros ancestrales', 'Fragmento de netherita', 'Lingote de netherita', 'Bloque de netherita',
-          'Fragmento de amatista', 'Bloque de amatista', 'Brote de amatista', 'Amatista incipiente',
-          'Fragmento de eco', 'Polvo de piedra luminosa', 'Prisma marino (fragmento)', 'Cristales de prismarina'
-        ]
-      },
-      {
-        category: 'Armas, armaduras y combate',
-        icon: '⚔️',
-        items: [
-          'Espada de madera', 'Espada de piedra', 'Espada de hierro', 'Espada de oro', 'Espada de diamante', 'Espada de netherita',
-          'Maza', 'Núcleo pesado', 'Vara de brisa', 'Carga de viento',
-          'Tridente', 'Arco', 'Ballesta', 'Flecha', 'Flecha espectral', 'Flecha con efecto', 'Escudo',
-          'Casco de cuero', 'Peto de cuero', 'Pantalones de cuero', 'Botas de cuero',
-          'Casco de cota de malla', 'Peto de cota de malla', 'Pantalones de cota de malla', 'Botas de cota de malla',
-          'Casco de hierro', 'Peto de hierro', 'Pantalones de hierro', 'Botas de hierro',
-          'Casco de oro', 'Peto de oro', 'Pantalones de oro', 'Botas de oro',
-          'Casco de diamante', 'Peto de diamante', 'Pantalones de diamante', 'Botas de diamante',
-          'Casco de netherita', 'Peto de netherita', 'Pantalones de netherita', 'Botas de netherita',
-          'Caparazón de tortuga', 'Élitros', 'Tótem de la inmortalidad', 'Armadura de lobo',
-          'Barda de cuero para caballo', 'Barda de hierro para caballo', 'Barda de oro para caballo', 'Barda de diamante para caballo',
-          'Cabeza de jugador', 'Cabeza de zombi', 'Cabeza de creeper', 'Calavera de esqueleto', 'Calavera de esqueleto Wither', 'Cabeza de piglin', 'Cabeza de dragón'
-        ]
-      },
-      {
-        category: 'Herramientas y utilidades',
+        category: 'Herramientas',
         icon: '⛏️',
         items: [
-          'Pico de madera', 'Pico de piedra', 'Pico de hierro', 'Pico de oro', 'Pico de diamante', 'Pico de netherita',
-          'Hacha de madera', 'Hacha de piedra', 'Hacha de hierro', 'Hacha de oro', 'Hacha de diamante', 'Hacha de netherita',
-          'Pala de madera', 'Pala de piedra', 'Pala de hierro', 'Pala de oro', 'Pala de diamante', 'Pala de netherita',
-          'Azada de madera', 'Azada de piedra', 'Azada de hierro', 'Azada de oro', 'Azada de diamante', 'Azada de netherita',
-          'Tijeras', 'Mechero', 'Caña de pescar', 'Caña con zanahoria', 'Caña con hongo distorsionado',
-          'Pincel', 'Catalejo', 'Brújula', 'Brújula de recuperación', 'Reloj', 'Mapa', 'Mapa vacío', 'Mapa de explorador',
-          'Cubo', 'Cubo de agua', 'Cubo de lava', 'Cubo de leche', 'Cubo de nieve polvo', 'Cubo con bacalao', 'Cubo con salmón', 'Cubo con pez tropical', 'Cubo con pez globo', 'Cubo con ajolote', 'Cubo con renacuajo',
-          'Rienda', 'Etiqueta', 'Saco (Bundle)', 'Montura', 'Libro y pluma', 'Libro escrito', 'Libro', 'Papel', 'Pluma', 'Saco de tinta', 'Saco de tinta brillante', 'Cuerno de cabra'
+          'Pala de madera', 'Pico de madera', 'Hacha de madera', 'Azada de madera',
+          'Pala de piedra', 'Pico de piedra', 'Hacha de piedra', 'Azada de piedra',
+          'Pala de cobre', 'Pico de cobre', 'Hacha de cobre', 'Azada de cobre',
+          'Pala de hierro', 'Pico de hierro', 'Hacha de hierro', 'Azada de hierro',
+          'Pala de diamante', 'Pico de diamante', 'Hacha de diamante', 'Azada de diamante',
+          'Pala de oro', 'Pico de oro', 'Hacha de oro', 'Azada de oro',
+          'Pala de netherita', 'Pico de netherita', 'Hacha de netherita', 'Azada de netherita',
+          'Caña de pescar', 'Caña con zanahoria', 'Caña con hongo distorsionado',
+          'Mechero', 'Carga ígnea', 'Carga de viento', 'Tijeras', 'Rienda',
+          'Reloj', 'Brújula', 'Brújula de recuperación', 'Cuerno de cabra',
+          'Mapa en blanco', 'Mapa', 'Mapa de monumento oceánico', 'Mapa de mansión del bosque',
+          'Mapa de cámara de desafío enterrada', 'Mapa del tesoro enterrado',
+          'Montura', 'Catalejo', 'Pincel', 'Ojo de ender', 'Libro y pluma', 'Libro escrito', 'Etiqueta',
+          'Llave de desafío', 'Llave de desafío ominosa',
+          'Cubo', 'Cubo de agua', 'Cubo de lava', 'Cubo de leche', 'Cubo de nieve polvo',
+          'Cubo con bacalao', 'Cubo con salmón', 'Cubo con pez tropical', 'Cubo con pez globo', 'Cubo con ajolote', 'Cubo con renacuajo',
+          'Arnés blanco', 'Arnés gris claro', 'Arnés gris', 'Arnés negro', 'Arnés marrón', 'Arnés rojo', 'Arnés naranja', 'Arnés amarillo',
+          'Arnés verde lima', 'Arnés verde', 'Arnés cian', 'Arnés azul claro', 'Arnés azul', 'Arnés morado', 'Arnés magenta', 'Arnés rosa',
+          'Saco', 'Saco blanco', 'Saco gris claro', 'Saco gris', 'Saco negro', 'Saco marrón', 'Saco rojo', 'Saco naranja',
+          'Saco amarillo', 'Saco verde lima', 'Saco verde', 'Saco cian', 'Saco azul claro', 'Saco azul', 'Saco morado', 'Saco magenta', 'Saco rosa'
+        ]
+      },
+      {
+        category: 'Armas',
+        icon: '⚔️',
+        items: [
+          'Espada de madera', 'Espada de piedra', 'Espada de cobre', 'Espada de hierro', 'Espada de diamante', 'Espada de oro', 'Espada de netherita',
+          'Arco', 'Ballesta', 'Maza', 'Tridente',
+          'Lanza de madera', 'Lanza de piedra', 'Lanza de cobre', 'Lanza de hierro', 'Lanza de diamante', 'Lanza de oro', 'Lanza de netherita'
+        ]
+      },
+      {
+        category: 'Munición',
+        icon: '🏹',
+        items: [
+          'Flecha', 'Flecha espectral',
+          'Flecha de visión nocturna', 'Flecha de visión nocturna (1:00)',
+          'Flecha de invisibilidad', 'Flecha de invisibilidad (1:00)',
+          'Flecha de salto', 'Flecha de salto (1:00)', 'Flecha de salto (II)',
+          'Flecha de cuerpo ignífugo', 'Flecha de cuerpo ignífugo (1:00)',
+          'Flecha de rapidez', 'Flecha de rapidez (1:00)', 'Flecha de rapidez (II)',
+          'Flecha de lentitud', 'Flecha de lentitud (0:30)', 'Flecha de lentitud (IV)',
+          'Flecha de apnea', 'Flecha de apnea (1:00)',
+          'Flecha de curación', 'Flecha de curación (II)',
+          'Flecha de daño', 'Flecha de daño (II)',
+          'Flecha de veneno', 'Flecha de veneno (0:15)', 'Flecha de veneno (II)',
+          'Flecha de regeneración', 'Flecha de regeneración (0:15)', 'Flecha de regeneración (II)',
+          'Flecha de fuerza', 'Flecha de fuerza (1:00)', 'Flecha de fuerza (II)',
+          'Flecha de debilidad', 'Flecha de debilidad (0:30)',
+          'Flecha de decadencia',
+          'Flecha del maestro tortuga', 'Flecha del maestro tortuga (0:05)', 'Flecha del maestro tortuga (IV)',
+          'Flecha de caída lenta', 'Flecha de caída lenta (0:30)',
+          'Flecha de cierzo', 'Flecha de tejedura', 'Flecha de mucosidad', 'Flecha de infestación',
+          'Flecha de congelación', 'Flecha de congelación (0:11)'
+        ]
+      },
+      {
+        category: 'Equipamiento',
+        icon: '🛡️',
+        items: [
+          'Escudo',
+          'Sombrero de cuero', 'Túnica de cuero', 'Pantalones de cuero', 'Botas de cuero',
+          'Casco de cobre', 'Peto de cobre', 'Grebas de cobre', 'Botas de cobre',
+          'Casco de cota de mallas', 'Peto de cota de mallas', 'Grebas de cota de mallas', 'Botas de cota de mallas',
+          'Casco de hierro', 'Peto de hierro', 'Grebas de hierro', 'Botas de hierro',
+          'Casco de diamante', 'Peto de diamante', 'Grebas de diamante', 'Botas de diamante',
+          'Casco de oro', 'Peto de oro', 'Grebas de oro', 'Botas de oro',
+          'Casco de netherita', 'Peto de netherita', 'Grebas de netherita', 'Botas de netherita',
+          'Caparazón de tortuga', 'Élitros', 'Tótem de la inmortalidad', 'Armadura de lobo',
+          'Barda de cuero para caballo', 'Barda de cobre para caballo', 'Barda de hierro para caballo', 'Barda de oro para caballo', 'Barda de diamante para caballo', 'Barda de netherita para caballo',
+          'Cabeza de jugador', 'Cabeza de zombi', 'Cabeza de creeper', 'Calavera de esqueleto', 'Calavera de esqueleto Wither', 'Cabeza de piglin', 'Cabeza de dragón',
+          'Calabaza tallada'
+        ]
+      },
+      {
+        category: 'Comida',
+        icon: '🍎',
+        items: [
+          'Manzana', 'Manzana dorada', 'Manzana dorada encantada', 'Pan',
+          'Filete crudo', 'Filete', 'Chuleta de cerdo cruda', 'Chuleta de cerdo cocinada',
+          'Pollo crudo', 'Pollo asado', 'Cordero crudo', 'Cordero cocinado',
+          'Conejo crudo', 'Conejo asado',
+          'Bacalao crudo', 'Bacalao cocinado', 'Salmón crudo', 'Salmón cocinado', 'Pez tropical', 'Pez globo',
+          'Patata', 'Patata asada', 'Patata venenosa', 'Zanahoria', 'Zanahoria dorada',
+          'Remolacha', 'Sandía', 'Rodaja de sandía', 'Bayas dulces', 'Bayas luminosas', 'Fruta de chorus',
+          'Tarta', 'Tarta de calabaza', 'Galleta',
+          'Estofado de champiñones', 'Estofado de conejo', 'Sopa de remolacha', 'Estofado sospechoso',
+          'Frasco de miel', 'Alga seca', 'Carne podrida', 'Ojo de araña'
+        ]
+      },
+      {
+        category: 'Semillas y plantas',
+        icon: '🌱',
+        items: [
+          'Semillas de trigo', 'Semillas de calabaza', 'Semillas de melón', 'Semillas de remolacha',
+          'Semillas de antorchaflor', 'Vaina de planta de jarro', 'Habas de cacao', 'Verruga del Nether',
+          'Brote de roble', 'Brote de abeto', 'Brote de abedul', 'Brote de jungla', 'Brote de acacia',
+          'Brote de roble oscuro', 'Propágulo de manglar', 'Brote de cerezo', 'Brote de roble pálido',
+          'Azalea', 'Azalea florecida', 'Bambú', 'Caña de azúcar', 'Cactus', 'Alga marina', 'Pepino de mar',
+          'Hongo carmesí', 'Hongo distorsionado', 'Champiñón rojo', 'Champiñón marrón',
+          'Amapola', 'Diente de león', 'Orquídea azul', 'Allium', 'Tulipán rojo', 'Tulipán naranja',
+          'Tulipán blanco', 'Tulipán rosa', 'Margarita', 'Aciano', 'Lirio del valle', 'Rosa de Wither',
+          'Girasol', 'Lila', 'Rosal', 'Peonía', 'Flor de esporas', 'Antorchaflor', 'Planta de jarro',
+          'Pétalos rosas', 'Flores silvestres', 'Hojarasca', 'Enredaderas', 'Liquen brillante', 'Nenúfar', 'Plantaforma grande', 'Plantaforma pequeña'
+        ]
+      },
+      {
+        category: 'Pociones',
+        icon: '🧪',
+        items: [
+          'Frasco de cristal', 'Frasco con agua', 'Poción rara', 'Poción espesa', 'Poción vulgar', 'Frasco con experiencia', 'Frasco ominoso',
+          'Poción de visión nocturna', 'Poción de visión nocturna (8:00)',
+          'Poción de invisibilidad', 'Poción de invisibilidad (8:00)',
+          'Poción de salto', 'Poción de salto (8:00)', 'Poción de salto II',
+          'Poción de cuerpo ignífugo', 'Poción de cuerpo ignífugo (8:00)',
+          'Poción de rapidez', 'Poción de rapidez (8:00)', 'Poción de rapidez II',
+          'Poción de lentitud', 'Poción de lentitud (4:00)', 'Poción de lentitud IV',
+          'Poción de respiración acuática', 'Poción de respiración acuática (8:00)',
+          'Poción de curación', 'Poción de curación II',
+          'Poción de daño', 'Poción de daño II',
+          'Poción de veneno', 'Poción de veneno (1:30)', 'Poción de veneno II',
+          'Poción de regeneración', 'Poción de regeneración (1:30)', 'Poción de regeneración II',
+          'Poción de fuerza', 'Poción de fuerza (8:00)', 'Poción de fuerza II',
+          'Poción de debilidad', 'Poción de debilidad (4:00)',
+          'Poción de maestro tortuga', 'Poción de maestro tortuga IV',
+          'Poción de caída lenta', 'Poción de caída lenta (4:00)',
+          'Poción de ráfaga de viento', 'Poción de tejedura', 'Poción de baba', 'Poción de infestación',
+          'Poción arrojadiza de curación', 'Poción arrojadiza de fuerza', 'Poción arrojadiza de rapidez', 'Poción arrojadiza de veneno', 'Poción arrojadiza de debilidad', 'Poción arrojadiza de regeneración', 'Poción arrojadiza de invisibilidad',
+          'Poción persistente de curación', 'Poción persistente de daño', 'Poción persistente de veneno', 'Poción persistente de fuerza', 'Poción persistente de rapidez', 'Poción persistente de regeneración',
+          'Verruga del Nether', 'Polvo de blaze', 'Vara de blaze', 'Lágrima de ghast', 'Crema de magma', 'Ojo de araña fermentado',
+          'Membrana de fantasma', 'Pata de conejo', 'Pólvora', 'Aliento de dragón', 'Rodaja de sandía reluciente', 'Polvo de piedra luminosa', 'Polvo de redstone'
         ]
       },
       {
         category: 'Encantamientos y herrería',
         icon: '📘',
         items: [
-          'Libro encantado', 'Libro encantado: Reparación', 'Libro encantado: Irrompibilidad III', 'Libro encantado: Fortuna III', 'Libro encantado: Toque de seda',
-          'Libro encantado: Eficiencia V', 'Libro encantado: Filo V', 'Libro encantado: Botín III', 'Libro encantado: Protección IV', 'Libro encantado: Caída de pluma IV',
-          'Libro encantado: Empuje II', 'Libro encantado: Aspecto ígneo II', 'Libro encantado: Infinidad', 'Libro encantado: Poder V', 'Libro encantado: Llama', 'Libro encantado: Lealtad III', 'Libro encantado: Conductividad', 'Libro encantado: Canalización', 'Libro encantado: Densidad V', 'Libro encantado: Brecha IV', 'Libro encantado: Ráfaga de viento III',
+          'Libro encantado',
+          'Libro: Protección IV', 'Libro: Protección contra el fuego IV', 'Libro: Caída de pluma IV', 'Libro: Protección contra explosiones IV', 'Libro: Protección contra proyectiles IV',
+          'Libro: Respiración III', 'Libro: Afinidad acuática', 'Libro: Espinas III', 'Libro: Agilidad acuática III', 'Libro: Paso helado II', 'Libro: Maldición de ligamiento',
+          'Libro: Velocidad del alma III', 'Libro: Sigilo veloz III',
+          'Libro: Filo V', 'Libro: Golpeo V', 'Libro: Perdición de los artrópodos V', 'Libro: Empuje II', 'Libro: Aspecto ígneo II', 'Libro: Botín III', 'Libro: Filo arrasador III',
+          'Libro: Eficiencia V', 'Libro: Toque de seda', 'Libro: Irrompibilidad III', 'Libro: Fortuna III',
+          'Libro: Poder V', 'Libro: Retroceso II', 'Libro: Fuego', 'Libro: Infinidad',
+          'Libro: Suerte marina III', 'Libro: Atracción III',
+          'Libro: Lealtad III', 'Libro: Empalamiento V', 'Libro: Propulsión acuática III', 'Libro: Conductividad',
+          'Libro: Disparo múltiple', 'Libro: Carga rápida III', 'Libro: Perforación IV',
+          'Libro: Reparación', 'Libro: Maldición de desaparición',
+          'Libro: Densidad V', 'Libro: Brecha IV', 'Libro: Ráfaga de viento III',
           'Plantilla de mejora de netherita',
-          'Molde de herrería: Centinela', 'Molde de herrería: Dunas', 'Molde de herrería: Costa', 'Molde de herrería: Salvaje', 'Molde de herrería: Guardia', 'Molde de herrería: Ojo',
-          'Molde de herrería: Vex', 'Molde de herrería: Marea', 'Molde de herrería: Hocico', 'Molde de herrería: Costilla', 'Molde de herrería: Espira',
-          'Molde de herrería: Silencio', 'Molde de herrería: Buscador', 'Molde de herrería: Moldeador', 'Molde de herrería: Anfitrión', 'Molde de herrería: Elevador', 'Molde de herrería: Flujo', 'Molde de herrería: Tornillo',
-          'Frasco con experiencia', 'Yunque', 'Mesa de encantamientos', 'Mesa de herrería', 'Afiladora', 'Estantería'
+          'Molde de herrería: Centinela', 'Molde de herrería: Dunas', 'Molde de herrería: Costa', 'Molde de herrería: Salvaje',
+          'Molde de herrería: Guardia', 'Molde de herrería: Ojo', 'Molde de herrería: Vex', 'Molde de herrería: Marea',
+          'Molde de herrería: Hocico', 'Molde de herrería: Costilla', 'Molde de herrería: Espira', 'Molde de herrería: Silencio',
+          'Molde de herrería: Buscador', 'Molde de herrería: Moldeador', 'Molde de herrería: Anfitrión', 'Molde de herrería: Elevador',
+          'Molde de herrería: Flujo', 'Molde de herrería: Tornillo'
+        ]
+      },
+      {
+        category: 'Recursos',
+        icon: '💎',
+        items: [
+          'Carbón', 'Carbón vegetal', 'Cobre en bruto', 'Lingote de cobre', 'Pepita de cobre',
+          'Hierro en bruto', 'Lingote de hierro', 'Pepita de hierro',
+          'Oro en bruto', 'Lingote de oro', 'Pepita de oro',
+          'Polvo de redstone', 'Lapislázuli', 'Diamante', 'Esmeralda', 'Cuarzo del Nether',
+          'Escombros ancestrales', 'Fragmento de netherita', 'Lingote de netherita',
+          'Fragmento de amatista', 'Fragmento de eco', 'Polvo de piedra luminosa', 'Fragmento de prismarina', 'Cristales de prismarina',
+          'Estrella del Nether', 'Corazón del mar', 'Núcleo pesado', 'Vara de brisa', 'Caparazón de shulker',
+          'Perla de Ender', 'Bola de slime', 'Panal', 'Azúcar', 'Trigo', 'Palo de madera', 'Cuero', 'Piel de conejo', 'Hilo',
+          'Pluma', 'Hueso', 'Polvo de hueso', 'Bola de nieve', 'Bola de arcilla', 'Ladrillo', 'Ladrillo del Nether',
+          'Pedernal', 'Papel', 'Libro', 'Saco de tinta', 'Saco de tinta brillante',
+          'Caparazón de nautilo', 'Escama de tortuga', 'Escama de armadillo', 'Huevo', 'Huevo de tortuga', 'Huevo de sniffer',
+          'Grumo de resina', 'Ladrillo de resina', 'Bola de fuego'
+        ]
+      },
+      {
+        category: 'Misceláneos y discos',
+        icon: '💿',
+        items: [
+          'Disco de música: 13', 'Disco de música: cat', 'Disco de música: blocks', 'Disco de música: chirp', 'Disco de música: far',
+          'Disco de música: mall', 'Disco de música: mellohi', 'Disco de música: stal', 'Disco de música: strad', 'Disco de música: ward',
+          'Disco de música: 11', 'Disco de música: wait', 'Disco de música: Pigstep', 'Disco de música: otherside', 'Disco de música: 5',
+          'Disco de música: Relic', 'Disco de música: Creator', 'Disco de música: Creator (Caja musical)', 'Disco de música: Precipice',
+          'Disco de música: Tears', 'Disco de música: Lava Chicken', 'Fragmento de disco',
+          'Fuego artificial', 'Estrella de fuego artificial', 'Huevo de dragón',
+          'Bote de roble', 'Bote de abeto', 'Bote de abedul', 'Bote de jungla', 'Bote de acacia', 'Bote de roble oscuro', 'Bote de manglar', 'Bote de cerezo', 'Bote de roble pálido', 'Balsa de bambú',
+          'Bote de roble con cofre', 'Bote de abeto con cofre', 'Bote de abedul con cofre', 'Bote de cerezo con cofre', 'Balsa de bambú con cofre',
+          'Vagoneta', 'Vagoneta con cofre', 'Vagoneta con tolva', 'Vagoneta con horno', 'Vagoneta con TNT',
+          'Estandarte ominoso', 'Estándar', 'Cuadro', 'Marco', 'Marco brillante', 'Soporte para armaduras', 'Maceta',
+          'Diseño de estandarte: Flor', 'Diseño de estandarte: Creeper', 'Diseño de estandarte: Calavera', 'Diseño de estandarte: Cosa',
+          'Diseño de estandarte: Globo', 'Diseño de estandarte: Hocico', 'Diseño de estandarte: Flujo', 'Diseño de estandarte: Ráfaga',
+          'Fragmento de cerámica: Pescador', 'Fragmento de cerámica: Arquero', 'Fragmento de cerámica: Armas', 'Fragmento de cerámica: Espada',
+          'Fragmento de cerámica: Cervezero', 'Fragmento de cerámica: Quemadura', 'Fragmento de cerámica: Peligro', 'Fragmento de cerámica: Explorador',
+          'Fragmento de cerámica: Flujo', 'Fragmento de cerámica: Amigo', 'Fragmento de cerámica: Ráfaga', 'Fragmento de cerámica: Corazón',
+          'Fragmento de cerámica: Corazón roto', 'Fragmento de cerámica: Aullido', 'Fragmento de cerámica: Minero', 'Fragmento de cerámica: Lamento',
+          'Fragmento de cerámica: Abundancia', 'Fragmento de cerámica: Premio', 'Fragmento de cerámica: Raspe', 'Fragmento de cerámica: Gavilla',
+          'Fragmento de cerámica: Refugio', 'Fragmento de cerámica: Calavera', 'Fragmento de cerámica: Bufido',
+          'Caja de shulker', 'Caja de shulker blanca', 'Caja de shulker naranja', 'Caja de shulker magenta', 'Caja de shulker azul claro',
+          'Caja de shulker amarilla', 'Caja de shulker verde lima', 'Caja de shulker rosa', 'Caja de shulker gris', 'Caja de shulker gris claro',
+          'Caja de shulker cian', 'Caja de shulker morada', 'Caja de shulker azul', 'Caja de shulker marrón', 'Caja de shulker verde', 'Caja de shulker roja', 'Caja de shulker negra'
         ]
       },
       {
@@ -655,116 +797,62 @@
           'Pizarra profunda', 'Pizarra profunda labrada', 'Pizarra profunda pulida', 'Ladrillos de pizarra profunda', 'Azulejos de pizarra profunda',
           'Toba', 'Toba pulida', 'Ladrillos de toba', 'Calcita', 'Basalto', 'Basalto pulido', 'Basalto liso',
           'Piedra negra', 'Piedra negra pulida', 'Ladrillos de piedra negra pulida', 'Piedra negra áurea',
-          'Obsidiana', 'Obsidiana llorosa', 'Tierra', 'Tierra infértil', 'Tierra enraizada', 'Bloque de césped', 'Podsol', 'Micelio', 'Camino de tierra', 'Barro', 'Barro compacto', 'Ladrillos de barro',
-          'Arena', 'Arena roja', 'Arenisca', 'Arenisca lisa', 'Arenisca cortada', 'Arenisca roja', 'Grava', 'Arcilla', 'Ladrillos', 'Bloque de nieve', 'Nieve polvo', 'Hielo', 'Hielo compacto', 'Hielo azul',
-          'Cristal', 'Panel de cristal', 'Cristal tintado', 'Bloque de cobre', 'Cobre cortado', 'Cobre oxidado', 'Rejilla de cobre', 'Lámpara de cobre',
+          'Obsidiana', 'Obsidiana llorosa', 'Tierra', 'Tierra infértil', 'Tierra enraizada', 'Bloque de césped', 'Podsol', 'Micelio', 'Barro', 'Barro compacto', 'Ladrillos de barro',
+          'Arena', 'Arena roja', 'Arenisca', 'Arenisca lisa', 'Arenisca cortada', 'Arenisca roja', 'Grava', 'Arcilla', 'Ladrillos',
+          'Bloque de nieve', 'Nieve polvo', 'Hielo', 'Hielo compacto', 'Hielo azul',
+          'Bloque de carbón', 'Bloque de cobre', 'Cobre cortado', 'Cobre expuesto', 'Cobre degradado', 'Cobre oxidado', 'Rejilla de cobre', 'Lámpara de cobre',
+          'Bloque de hierro', 'Bloque de oro', 'Bloque de redstone', 'Bloque de lapislázuli', 'Bloque de diamante', 'Bloque de esmeralda', 'Bloque de cuarzo', 'Bloque de netherita', 'Bloque de amatista',
+          'Cristal', 'Panel de cristal', 'Cristal tintado',
           'Terracota', 'Terracota blanca', 'Terracota naranja', 'Terracota magenta', 'Terracota azul claro', 'Terracota amarilla', 'Terracota verde lima', 'Terracota rosa', 'Terracota gris', 'Terracota gris claro', 'Terracota cian', 'Terracota morada', 'Terracota azul', 'Terracota marrón', 'Terracota verde', 'Terracota roja', 'Terracota negra',
           'Hormigón blanco', 'Hormigón naranja', 'Hormigón magenta', 'Hormigón azul claro', 'Hormigón amarillo', 'Hormigón verde lima', 'Hormigón rosa', 'Hormigón gris', 'Hormigón gris claro', 'Hormigón cian', 'Hormigón morado', 'Hormigón azul', 'Hormigón marrón', 'Hormigón verde', 'Hormigón rojo', 'Hormigón negro',
-          'Polvo de hormigón blanco', 'Polvo de hormigón negro', 'Polvo de hormigón rojo', 'Polvo de hormigón azul', 'Polvo de hormigón verde', 'Polvo de hormigón amarillo',
           'Lana blanca', 'Lana naranja', 'Lana magenta', 'Lana azul claro', 'Lana amarilla', 'Lana verde lima', 'Lana rosa', 'Lana gris', 'Lana gris claro', 'Lana cian', 'Lana morada', 'Lana azul', 'Lana marrón', 'Lana verde', 'Lana roja', 'Lana negra',
           'Prismarina', 'Ladrillos de prismarina', 'Prismarina oscura', 'Linterna del mar', 'Esponja', 'Esponja mojada',
           'Piedra del End', 'Ladrillos de piedra del End', 'Bloque de purpur', 'Pilar de purpur',
           'Infiernapiedra', 'Ladrillos del Nether', 'Ladrillos rojos del Nether', 'Arena de almas', 'Tierra de almas', 'Bloque de magma', 'Piedra luminosa', 'Hongo brillante (Shroomlight)',
-          'Bloque de hueso', 'Bloque de heno', 'Bloque de slime', 'Bloque de miel', 'Bloque de verruga del Nether', 'Bloque de musgo', 'Bloque de espeleotema', 'Espeleotema puntiagudo', 'Bloque de sculk', 'Catalizador de sculk'
+          'Bloque de hueso', 'Bloque de heno', 'Bloque de slime', 'Bloque de miel', 'Bloque de verruga del Nether', 'Bloque de musgo', 'Bloque de musgo pálido', 'Espeleotema puntiagudo', 'Bloque de sculk', 'Catalizador de sculk', 'Corazón de creaking', 'Bloque de resina', 'Ladrillos de resina'
         ]
       },
       {
-        category: 'Madera y naturaleza',
+        category: 'Madera',
         icon: '🌳',
         items: [
-          'Tronco de roble', 'Tablones de roble', 'Madera de roble sin corteza', 'Brote de roble', 'Hojas de roble',
-          'Tronco de abeto', 'Tablones de abeto', 'Brote de abeto', 'Hojas de abeto',
-          'Tronco de abedul', 'Tablones de abedul', 'Brote de abedul', 'Hojas de abedul',
-          'Tronco de jungla', 'Tablones de jungla', 'Brote de jungla', 'Hojas de jungla',
-          'Tronco de acacia', 'Tablones de acacia', 'Brote de acacia', 'Hojas de acacia',
-          'Tronco de roble oscuro', 'Tablones de roble oscuro', 'Brote de roble oscuro', 'Hojas de roble oscuro',
-          'Tronco de manglar', 'Tablones de manglar', 'Propágulo de manglar', 'Raíces de manglar', 'Hojas de manglar',
-          'Tronco de cerezo', 'Tablones de cerezo', 'Brote de cerezo', 'Hojas de cerezo', 'Pétalos rosas',
-          'Tronco de roble pálido', 'Tablones de roble pálido', 'Brote de roble pálido', 'Musgo pálido',
-          'Bloque de bambú', 'Tablones de bambú', 'Bambú', 'Mosaico de bambú',
-          'Tallo carmesí', 'Tablones carmesíes', 'Hongo carmesí',
-          'Tallo distorsionado', 'Tablones distorsionados', 'Hongo distorsionado',
-          'Amapola', 'Diente de león', 'Orquídea azul', 'Allium', 'Tulipán rojo', 'Tulipán naranja', 'Tulipán blanco', 'Tulipán rosa', 'Margarita', 'Aciano', 'Lirio del valle', 'Rosa de Wither', 'Girasol', 'Lila', 'Rosal', 'Peonía', 'Flor de esporas', 'Antorchaflor', 'Planta de jarro',
-          'Cactus', 'Caña de azúcar', 'Enredaderas', 'Liquen brillante', 'Nenúfar', 'Azalea', 'Azalea florecida', 'Césped alto', 'Helecho', 'Champiñón rojo', 'Champiñón marrón', 'Coral', 'Pepino de mar', 'Alga marina', 'Huevo de tortuga', 'Huevo de sniffer', 'Telaraña'
+          'Tronco de roble', 'Tablones de roble', 'Madera de roble sin corteza', 'Hojas de roble',
+          'Tronco de abeto', 'Tablones de abeto', 'Hojas de abeto',
+          'Tronco de abedul', 'Tablones de abedul', 'Hojas de abedul',
+          'Tronco de jungla', 'Tablones de jungla', 'Hojas de jungla',
+          'Tronco de acacia', 'Tablones de acacia', 'Hojas de acacia',
+          'Tronco de roble oscuro', 'Tablones de roble oscuro', 'Hojas de roble oscuro',
+          'Tronco de manglar', 'Tablones de manglar', 'Raíces de manglar', 'Hojas de manglar',
+          'Tronco de cerezo', 'Tablones de cerezo', 'Hojas de cerezo',
+          'Tronco de roble pálido', 'Tablones de roble pálido', 'Hojas de roble pálido',
+          'Bloque de bambú', 'Tablones de bambú', 'Mosaico de bambú',
+          'Tallo carmesí', 'Tablones carmesíes', 'Tallo distorsionado', 'Tablones distorsionados'
         ]
       },
       {
-        category: 'Comida y cultivos',
-        icon: '🍎',
-        items: [
-          'Manzana', 'Manzana dorada', 'Manzana dorada encantada', 'Pan', 'Filete', 'Filete crudo', 'Chuleta de cerdo cocinada', 'Chuleta de cerdo cruda',
-          'Pollo asado', 'Pollo crudo', 'Cordero cocinado', 'Cordero crudo', 'Conejo asado', 'Conejo crudo',
-          'Bacalao cocinado', 'Bacalao crudo', 'Salmón cocinado', 'Salmón crudo', 'Pez tropical', 'Pez globo',
-          'Patata', 'Patata asada', 'Patata venenosa', 'Zanahoria', 'Zanahoria dorada', 'Remolacha', 'Semillas de trigo', 'Trigo', 'Semillas de calabaza', 'Calabaza', 'Calabaza tallada', 'Semillas de melón', 'Sandía', 'Rodaja de sandía', 'Rodaja de sandía reluciente',
-          'Bayas dulces', 'Bayas luminosas', 'Cacao', 'Fruta de chorus', 'Tarta', 'Tarta de calabaza', 'Galleta',
-          'Estofado de champiñones', 'Estofado de conejo', 'Sopa de remolacha', 'Estofado sospechoso',
-          'Frasco de miel', 'Panal', 'Azúcar', 'Huevo', 'Ojo de araña', 'Carne podrida'
-        ]
-      },
-      {
-        category: 'Pociones y alquimia',
-        icon: '🧪',
-        items: [
-          'Frasco de cristal', 'Frasco con agua', 'Poción rara', 'Soporte para pociones', 'Caldero',
-          'Verruga del Nether', 'Polvo de blaze', 'Vara de blaze', 'Lágrima de ghast', 'Crema de magma', 'Ojo de araña fermentado',
-          'Membrana de fantasma', 'Pata de conejo', 'Pólvora', 'Aliento de dragón',
-          'Poción de curación', 'Poción de curación II', 'Poción de regeneración', 'Poción de regeneración II',
-          'Poción de rapidez', 'Poción de rapidez II', 'Poción de fuerza', 'Poción de fuerza II',
-          'Poción de resistencia al fuego', 'Poción de visión nocturna', 'Poción de invisibilidad',
-          'Poción de respiración acuática', 'Poción de caída lenta', 'Poción de salto', 'Poción de veneno', 'Poción de daño', 'Poción de debilidad', 'Poción de lentitud',
-          'Poción de maestro tortuga', 'Poción de infestación', 'Poción de telaraña', 'Poción de baba', 'Poción de ráfaga de viento',
-          'Poción arrojadiza', 'Poción persistente'
-        ]
-      },
-      {
-        category: 'Redstone y mecanismos',
+        category: 'Redstone y estaciones',
         icon: '⚙️',
         items: [
           'Antorcha de redstone', 'Repetidor de redstone', 'Comparador de redstone', 'Bloque de observador', 'Pistón', 'Pistón pegajoso',
           'Dispensador', 'Soltador', 'Tolva', 'Fabricador (Crafter)', 'Atril', 'Diana', 'Pararrayos', 'Sensor de luz solar',
           'Sensor de sculk', 'Sensor de sculk calibrado', 'Lámpara de redstone', 'TNT', 'Bloque musical',
           'Palanca', 'Botón de piedra', 'Botón de madera', 'Placa de presión', 'Gancho de cuerda', 'Cuerda', 'Trampilla de hierro', 'Puerta de hierro',
-          'Vía', 'Vía propulsora', 'Vía detectora', 'Vía activadora', 'Vagoneta', 'Vagoneta con cofre', 'Vagoneta con tolva', 'Vagoneta con horno', 'Vagoneta con TNT'
-        ]
-      },
-      {
-        category: 'Decoración y estaciones',
-        icon: '🛋️',
-        items: [
+          'Vía', 'Vía propulsora', 'Vía detectora', 'Vía activadora',
           'Mesa de trabajo', 'Horno', 'Alto horno', 'Ahumador', 'Cofre', 'Cofre trampa', 'Cofre de Ender', 'Barril',
-          'Caja de shulker', 'Caja de shulker blanca', 'Caja de shulker negra', 'Caja de shulker roja', 'Caja de shulker azul', 'Caja de shulker verde', 'Caja de shulker amarilla', 'Caja de shulker morada', 'Caja de shulker cian', 'Caja de shulker rosa',
-          'Cama blanca', 'Cama roja', 'Cama azul', 'Cama verde', 'Cama negra', 'Cama morada',
-          'Antorcha', 'Antorcha de almas', 'Farol', 'Farol de almas', 'Vela', 'Fogata', 'Fogata de almas', 'Linterna de rana (ocre)', 'Linterna de rana (verdosa)', 'Linterna de rana (nacarada)',
-          'Estándar', 'Cuadro', 'Marco', 'Marco brillante', 'Soporte para armaduras', 'Maceta', 'Vasija decorada',
-          'Cortapiedras', 'Mesa de cartografía', 'Mesa de emplumado', 'Telar', 'Estantería cincelada', 'Compostador', 'Campana', 'Altiplano de resina', 'Escalera', 'Losa', 'Valla', 'Puerta de valla', 'Muro', 'Puerta', 'Trampilla', 'Cartel', 'Cartel colgante', 'Alfombra', 'Jarrón de flores', 'Cadena', 'Barrotes de hierro', 'Andamio'
+          'Yunque', 'Mesa de encantamientos', 'Mesa de herrería', 'Afiladora', 'Estantería', 'Estantería cincelada',
+          'Cortapiedras', 'Mesa de cartografía', 'Mesa de emplumado', 'Telar', 'Compostador', 'Soporte para pociones', 'Caldero', 'Campana',
+          'Faro (Beacon)', 'Conducto', 'Nexo de reaparición', 'Piedra imán (Lodestone)', 'Cristal del End'
         ]
       },
       {
-        category: 'Nether, End y especiales',
-        icon: '🔮',
-        items: [
-          'Estrella del Nether', 'Faro (Beacon)', 'Conducto', 'Corazón del mar', 'Nexo de reaparición', 'Piedra imán (Lodestone)',
-          'Perla de Ender', 'Ojo de Ender', 'Cristal del End', 'Huevo de dragón', 'Caparazón de shulker',
-          'Palo de madera', 'Cuero', 'Piel de conejo', 'Hilo', 'Bola de slime', 'Caparazón de nautilo', 'Escama de tortuga', 'Escama de armadillo',
-          'Hueso', 'Polvo de hueso', 'Bola de nieve', 'Ladrillo del Nether', 'Llave de desafío', 'Llave ominosa', 'Frasco ominoso', 'Estandarte ominoso',
-          'Fragmento de disco', 'Bote de roble', 'Bote de abeto', 'Bote con cofre', 'Balsa de bambú', 'Fuego artificial', 'Estrella de fuego artificial',
-          'Corazón de creaking'
-        ]
-      },
-      {
-        category: 'Discos de música',
-        icon: '💿',
-        items: [
-          'Disco de música: 13', 'Disco de música: cat', 'Disco de música: blocks', 'Disco de música: chirp', 'Disco de música: far',
-          'Disco de música: mall', 'Disco de música: mellohi', 'Disco de música: stal', 'Disco de música: strad', 'Disco de música: ward',
-          'Disco de música: 11', 'Disco de música: wait', 'Disco de música: Pigstep', 'Disco de música: otherside', 'Disco de música: 5',
-          'Disco de música: Relic', 'Disco de música: Creator', 'Disco de música: Creator (Caja musical)', 'Disco de música: Precipice'
-        ]
-      },
-      {
-        category: 'Tintes',
+        category: 'Decoración y tintes',
         icon: '🎨',
         items: [
+          'Antorcha', 'Antorcha de almas', 'Farol', 'Farol de almas', 'Vela', 'Fogata', 'Fogata de almas',
+          'Linterna de rana (ocre)', 'Linterna de rana (verdosa)', 'Linterna de rana (nacarada)',
+          'Vasija decorada', 'Cadena', 'Barrotes de hierro', 'Andamio', 'Telaraña',
+          'Cama blanca', 'Cama naranja', 'Cama magenta', 'Cama azul claro', 'Cama amarilla', 'Cama verde lima', 'Cama rosa', 'Cama gris',
+          'Cama gris claro', 'Cama cian', 'Cama morada', 'Cama azul', 'Cama marrón', 'Cama verde', 'Cama roja', 'Cama negra',
           'Tinte blanco', 'Tinte naranja', 'Tinte magenta', 'Tinte azul claro', 'Tinte amarillo', 'Tinte verde lima', 'Tinte rosa', 'Tinte gris',
           'Tinte gris claro', 'Tinte cian', 'Tinte morado', 'Tinte azul', 'Tinte marrón', 'Tinte verde', 'Tinte rojo', 'Tinte negro'
         ]
@@ -1239,7 +1327,7 @@
       if (cat) items = items.filter(i => i.category === cat);
       if (q) items = items.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
 
-      const slice = items.slice(0, 200);
+      const slice = items.slice(0, 1200);
       grid.innerHTML = slice.map(i => `
         <button
           type="button"
@@ -1273,7 +1361,7 @@
       if (cat) items = items.filter(i => i.category === cat);
       if (q) items = items.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
 
-      const slice = items.slice(0, 80);
+      const slice = items.slice(0, 250);
       if (!slice.length) {
         list.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No se encontró ningún ítem.</div>';
         return;
@@ -1663,3 +1751,4 @@
   </script>
 </body>
 </html>
+```
